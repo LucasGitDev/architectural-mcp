@@ -26,6 +26,9 @@ from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
 
+from architectural_mcp import __version__
+from architectural_mcp.build_info import get_build_info
+
 TOKEN = "ab" * 32  # 64 hex characters, as the extension generates.
 PROTOCOL_VERSION = 1
 
@@ -110,7 +113,8 @@ class FakeBridge:
         self.requests: list[dict[str, Any]] = []
         self.hello_result: dict[str, Any] = {
             "protocol_version": PROTOCOL_VERSION,
-            "extension_version": "0.1.0",
+            "extension_version": __version__,
+            "extension_commit": get_build_info().commit,
             "sketchup_version": "25.0.0",
             "ruby_version": "3.2.0",
             "methods": sorted(DEFAULT_HANDLERS),

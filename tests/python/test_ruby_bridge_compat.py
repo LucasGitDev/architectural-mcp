@@ -67,6 +67,7 @@ def test_handshake_ping_and_echo(ruby_bridge: Path) -> None:
 
     info, pong, echo = asyncio.run(run())
     assert info["protocol_version"] == 1
+    assert isinstance(info["extension_commit"], str) and info["extension_commit"]
     assert info["eval_ruby_enabled"] is False
     assert "sketchup.test_echo" in info["methods"]
     assert pong["pong"] is True

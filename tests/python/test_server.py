@@ -6,6 +6,7 @@ import json
 from mcp import Client
 
 from architectural_mcp import __version__
+from architectural_mcp.build_info import get_build_info
 from architectural_mcp.server import create_server
 
 
@@ -25,7 +26,14 @@ def test_server_info_returns_structured_metadata() -> None:
 
     result = asyncio.run(run())
 
-    expected = {"name": "architectural-mcp", "version": __version__, "protocol": "mcp"}
+    info = get_build_info()
+    expected = {
+        "name": "architectural-mcp",
+        "version": __version__,
+        "commit": info.commit,
+        "dirty": info.dirty,
+        "protocol": "mcp",
+    }
     assert result.is_error is False
     assert result.structured_content == expected
     assert len(result.content) == 1

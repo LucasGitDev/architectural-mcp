@@ -97,6 +97,8 @@ class DispatcherHandshakeTest < Minitest::Test
     assert_equal 'h-1', response['id']
     assert_equal 1, result['protocol_version']
     assert_equal ArchitecturalMcp::VERSION, result['extension_version']
+    assert_kind_of String, result['extension_commit']
+    refute_empty result['extension_commit']
     assert_equal '25.0.0', result['sketchup_version']
     assert_equal RUBY_VERSION, result['ruby_version']
     assert_equal ['sketchup.list_scenes'], result['methods']

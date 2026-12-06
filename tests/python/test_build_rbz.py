@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import subprocess
 import sys
 import zipfile
@@ -23,13 +24,16 @@ def load_script() -> ModuleType:
 build_rbz = load_script()
 
 
+PINS = ["--commit", "abc1234", "--built-at", "2026-12-06T12:00:00Z"]
+
+
 def expected_version() -> str:
     text = VERSION_FILE.read_text(encoding="utf-8")
     return text.split("VERSION = '", 1)[1].split("'", 1)[0]
 
 
 def test_build_writes_versioned_rbz_with_expected_entries(tmp_path: Path, capsys) -> None:
-    assert build_rbz.main(["--output-dir", str(tmp_path)]) == 0
+    assert build_rbz.main(["--output-dir", str(tmp_path), *PINS]) == 0
 
     output = tmp_path / f"architectural_mcp-{expected_version()}.rbz"
     assert output.is_file()
@@ -42,6 +46,38 @@ def test_build_writes_versioned_rbz_with_expected_entries(tmp_path: Path, capsys
     assert "architectural_mcp/bridge_server.rb" in names
     assert all(not name.startswith("extension/") for name in names)
     assert names == sorted(names)
+
+
+def test_archive_contains_build_info_and_ignores_a_stale_source_copy(tmp_path: Path) -> None:
+    source = tmp_path / "src"
+    (source / "architectural_mcp").mkdir(parents=True)
+    (source / "architectural_mcp" / "build_info.json").write_text("stale", encoding="utf-8")
+    (source / "architectural_mcp" / "main.rb").write_text("x", encoding="utf-8")
+    (source / "loader.rb").write_text("x", encoding="utf-8")
+
+    info = build_rbz.make_build_info("1.2.3", "abc1234", "2026-12-06T12:00:00Z")
+    output = tmp_path / "out.rbz"
+    names = build_rbz.build_archive(source, output, info)
+
+    assert names == sorted(names)
+    assert names.count("architectural_mcp/build_info.json") == 1
+    with zipfile.ZipFile(output) as archive:
+        content = json.loads(archive.read("architectural_mcp/build_info.json"))
+    assert content == {
+        "version": "1.2.3",
+        "commit": "abc1234",
+        "dirty": False,
+        "built_at": "2026-12-06T12:00:00Z",
+    }
+
+
+def test_real_build_includes_build_info_with_pinned_values(tmp_path: Path) -> None:
+    assert build_rbz.main(["--output-dir", str(tmp_path), *PINS]) == 0
+    with zipfile.ZipFile(tmp_path / f"architectural_mcp-{expected_version()}.rbz") as archive:
+        content = json.loads(archive.read("architectural_mcp/build_info.json"))
+    assert content["version"] == expected_version()
+    assert content["commit"] == "abc1234"
+    assert content["built_at"] == "2026-12-06T12:00:00Z"
 
 
 def test_archive_excludes_caches_junk_and_dotfiles(tmp_path: Path) -> None:
@@ -68,20 +104,20 @@ def test_archive_excludes_caches_junk_and_dotfiles(tmp_path: Path) -> None:
 def test_two_builds_are_byte_identical(tmp_path: Path) -> None:
     first = tmp_path / "first"
     second = tmp_path / "second"
-    assert build_rbz.main(["--output-dir", str(first)]) == 0
-    assert build_rbz.main(["--output-dir", str(second)]) == 0
+    assert build_rbz.main(["--output-dir", str(first), *PINS]) == 0
+    assert build_rbz.main(["--output-dir", str(second), *PINS]) == 0
 
     name = f"architectural_mcp-{expected_version()}.rbz"
     assert (first / name).read_bytes() == (second / name).read_bytes()
 
 
 def test_existing_output_is_refused_without_force(tmp_path: Path, capsys) -> None:
-    assert build_rbz.main(["--output-dir", str(tmp_path)]) == 0
+    assert build_rbz.main(["--output-dir", str(tmp_path), *PINS]) == 0
     output = tmp_path / f"architectural_mcp-{expected_version()}.rbz"
     before = output.read_bytes()
     capsys.readouterr()
 
-    assert build_rbz.main(["--output-dir", str(tmp_path)]) == 1
+    assert build_rbz.main(["--output-dir", str(tmp_path), *PINS]) == 1
     assert "--force" in capsys.readouterr().err
     assert output.read_bytes() == before
 
@@ -97,7 +133,7 @@ def test_missing_version_declaration_is_an_error(tmp_path: Path) -> None:
 
 def test_script_exits_non_zero_on_error(tmp_path: Path) -> None:
     result = subprocess.run(
-        [sys.executable, str(SCRIPT), "--output-dir", str(tmp_path)],
+        [sys.executable, str(SCRIPT), "--output-dir", str(tmp_path), *PINS],
         capture_output=True,
         text=True,
         check=False,
@@ -105,7 +141,7 @@ def test_script_exits_non_zero_on_error(tmp_path: Path) -> None:
     assert result.returncode == 0
 
     result = subprocess.run(
-        [sys.executable, str(SCRIPT), "--output-dir", str(tmp_path)],
+        [sys.executable, str(SCRIPT), "--output-dir", str(tmp_path), *PINS],
         capture_output=True,
         text=True,
         check=False,
