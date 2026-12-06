@@ -119,16 +119,19 @@ Why not reuse the host login: on macOS the host credential lives in the Keychain
 
 - Survives container rebuilds, so you log in once.
 - Isolated from the host: the host `~/.claude` (global `CLAUDE.md`, hooks, plugins, history, `settings.json`) is **not** mounted.
-- Trade-off: the container does not see your host hooks or plugins. Only the caveman skill is exposed (see below). Host `settings.json` also wires macOS-only hooks and host binaries (for example `rtk`, a macOS arm64 binary) that cannot run in this Linux image.
+- Trade-off: the container does not see your host hooks or plugins. Only the caveman and grill-me skills are exposed (see below). Host `settings.json` also wires macOS-only hooks and host binaries (for example `rtk`, a macOS arm64 binary) that cannot run in this Linux image.
 - To reset: `docker volume rm architectural-mcp-claude-config` (this logs you out).
 - Mounting the host `~/.claude` read-write is not allowed without explicit approval from the human owner.
 
-### Host skill: caveman (read-only)
+### Host skills: caveman and grill-me (read-only)
 
-Only the `caveman` skill is exposed from the host, through one read-only bind mount:
+Only two host skills are exposed, each through one read-only bind mount:
 
 - `~/.agents/skills/caveman` -> `/home/vscode/.claude/skills/caveman`
+- `~/.claude/plugins/synced/<uuid>/grill-me/skills/grill-me` -> `/home/vscode/.claude/skills/grill-me`
 
-Nothing else from the host `~/.claude` or `~/.agents` is visible in the container. The host path must exist, otherwise the container fails to start. Only the skill loads: the host plugin hooks that auto-activate caveman mode do not run here, so invoke it with `/caveman`. The mount is read-only, so nothing in the container can modify the host skill.
+Nothing else from the host `~/.claude` or `~/.agents` is visible in the container. A host path that does not exist makes the container fail to start. Only the skills load: host plugin hooks (for example caveman auto-activation) do not run here, so invoke them with `/caveman` and `/grill-me`. The mounts are read-only, so nothing in the container can modify the host skills.
 
-To expose another skill, add one more bind mount in `.devcontainer/devcontainer.json` with the same pattern (source = the skill directory, target under `/home/vscode/.claude/skills/`).
+Fragile path: the `grill-me` source lives in a synced-plugin folder whose `<uuid>` is assigned by the host and may change after a re-sync. If the container stops starting after a re-sync, update that path in `.devcontainer/devcontainer.json` (find it with `find ~/.claude/plugins -type d -name grill-me`).
+
+To expose another skill, add one more bind mount with the same pattern (source = the skill directory, target under `/home/vscode/.claude/skills/`).
