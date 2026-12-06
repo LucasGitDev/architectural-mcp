@@ -1,8 +1,12 @@
-.PHONY: test lint test-python test-ruby lint-python lint-ruby
+.PHONY: test lint test-python test-ruby lint-python lint-ruby rbz
 
 RUFF ?= uv run ruff
 
 test: test-python test-ruby
+
+rbz:
+	rm -f build/architectural_mcp-*.rbz
+	uv run python scripts/build_rbz.py
 
 test-python:
 	uv run pytest tests/python
