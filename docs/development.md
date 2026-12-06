@@ -92,6 +92,15 @@ Why not reuse the host login: on macOS the host credential lives in the Keychain
 
 - Survives container rebuilds, so you log in once.
 - Isolated from the host: the host `~/.claude` (global `CLAUDE.md`, hooks, plugins, history, `settings.json`) is **not** mounted.
-- Trade-off: the container does not see your host hooks, skills, or plugins. Host `settings.json` also wires macOS-only hooks and host binaries (for example `rtk`, a macOS arm64 binary) that cannot run in this Linux image.
+- Trade-off: the container does not see your host hooks or plugins. Only skills are exposed (see below). Host `settings.json` also wires macOS-only hooks and host binaries (for example `rtk`, a macOS arm64 binary) that cannot run in this Linux image.
 - To reset: `docker volume rm architectural-mcp-claude-config` (this logs you out).
 - Mounting the host `~/.claude` read-write is not allowed without explicit approval from the human owner.
+
+### Host skills (read-only)
+
+Two read-only bind mounts expose host skills inside the container:
+
+- `~/.claude/skills` -> `/home/vscode/.claude/skills`
+- `~/.agents/skills` -> `/home/vscode/.agents/skills` (target of the relative symlinks in `~/.claude/skills`, for example `frontend-design`)
+
+Limits: skills whose symlinks point to absolute host paths (`specify.*` -> `/Users/.../specify/skills`) are dangling inside the container and do not load. Skills that call macOS-only or host-only tools will not work. The mounts require `~/.claude/skills` and `~/.agents/skills` to exist on the host, otherwise the container fails to start. They are read-only, so nothing in the container can modify the host skills.

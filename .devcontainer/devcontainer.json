@@ -16,6 +16,8 @@
     }
   },
   "mounts": [
-    "source=architectural-mcp-claude-config,target=/home/vscode/.claude,type=volume"
+    "source=architectural-mcp-claude-config,target=/home/vscode/.claude,type=volume",
+    "source=${localEnv:HOME}/.claude/skills,target=/home/vscode/.claude/skills,type=bind,readonly",
+    "source=${localEnv:HOME}/.agents/skills,target=/home/vscode/.agents/skills,type=bind,readonly"
   ]
 }
