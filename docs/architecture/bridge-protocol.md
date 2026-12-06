@@ -202,8 +202,13 @@ Each method definition in M3 and M4 must state:
 - After `timeout` or `connection_lost`, a non-idempotent request returns an error whose
   `data.outcome` is `"unknown"`. The message tells the agent to check state, for example by
   listing scenes or files, before retrying.
-- Connection setup failures (`bridge_unavailable`, `auth_failed`) happen before any tool
-  request is sent, so retrying the setup is safe. The client retries setup once.
+- Connection setup failures that leave the bridge unreachable (`bridge_unavailable`: no
+  runtime file, stale pid, connection refused) happen before any tool request is sent, so the
+  client retries setup once. `auth_failed`, `busy` and `protocol_version_unsupported` are not
+  retried: they need a human or a configuration change.
+- During the handshake, an error response may carry the hello `id` or `null` (for example
+  `busy`, sent before the request is read). The client treats any error response to the
+  handshake as a handshake failure.
 
 ## 10. Versioning
 
