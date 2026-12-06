@@ -1,0 +1,36 @@
+# Python: bytecode, virtual envs, tool caches, build artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Ruby: bundler, gems, coverage, rubocop cache
+.bundle/
+vendor/bundle/
+*.gem
+coverage/
+.rubocop-cache
+
+# SketchUp extension packages
+*.rbz
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Editors and IDEs
+.idea/
+.vscode/
+
+# Environment files (may contain secrets)
+.env
+.env.*
+
+# Backlog.md CLI data: managed by the backlog CLI, has its own nested git repo
+backlog/
