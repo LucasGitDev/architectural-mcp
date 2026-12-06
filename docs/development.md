@@ -98,9 +98,11 @@ Why not reuse the host login: on macOS the host credential lives in the Keychain
 
 ### Host skills (read-only)
 
-Two read-only bind mounts expose host skills inside the container:
+Claude Code reads skills only from `~/.claude/skills`, but some host skills (for example `caveman`) live in `~/.agents/skills`. Two read-only bind mounts bring both host directories in, and `.devcontainer/link-host-skills.sh` (run by `postStartCommand`) builds a symlink farm in the container's `~/.claude/skills`:
 
-- `~/.claude/skills` -> `/home/vscode/.claude/skills`
-- `~/.agents/skills` -> `/home/vscode/.agents/skills` (target of the relative symlinks in `~/.claude/skills`, for example `frontend-design`)
+- `~/.claude/skills` -> `/host-skills/claude`
+- `~/.agents/skills` -> `/host-skills/agents`
 
-Limits: skills whose symlinks point to absolute host paths (`specify.*` -> `/Users/.../specify/skills`) are dangling inside the container and do not load. Skills that call macOS-only or host-only tools will not work. The mounts require `~/.claude/skills` and `~/.agents/skills` to exist on the host, otherwise the container fails to start. They are read-only, so nothing in the container can modify the host skills.
+Real directories from `~/.claude/skills` win on name conflicts; `~/.agents/skills` fills the rest. The script only removes stale symlinks in `~/.claude/skills` and never touches real directories. Restart the container (or run the script) after adding a host skill.
+
+Limits: skills whose symlinks point to absolute host paths (`specify.*` -> `/Users/.../specify/skills`) are dangling inside the container and are skipped. Skills that need macOS-only or host-only tools will not work. Both host directories must exist, otherwise the container fails to start. The mounts are read-only, so nothing in the container can modify host skills.
