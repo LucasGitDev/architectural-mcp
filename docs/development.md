@@ -60,10 +60,37 @@ Versions below were recorded by running the image built from `.devcontainer/Dock
 | Bundler | `bundle` | 4.1.1 |
 | RuboCop | `rubocop` | 1.93.0 |
 | pytest | `pytest` | 9.2.0 |
+| ruff | `ruff` | 0.17.6 (pinned; verify after rebuild) |
 
 Other tools in the image: `git`, `curl`, `build-essential`. The `vscode` user (uid 1000) has no sudo access.
 
-`uv`, `pytest`, `pip`, and `python` live in a virtualenv at `/opt/venv` and are symlinked into `/usr/local/bin`. This keeps them on PATH for login shells, which reset PATH on Debian.
+`uv`, `pytest`, `ruff`, `pip`, and `python` live in a virtualenv at `/opt/venv` and are symlinked into `/usr/local/bin`. This keeps them on PATH for login shells, which reset PATH on Debian.
+
+## Tests and linting
+
+Run everything from the repository root, inside the container:
+
+- `make test`: runs the Python and Ruby test suites.
+- `make lint`: runs the Python and Ruby linters.
+
+Sub-targets:
+
+- `make test-python`: `pytest tests/python`.
+- `make test-ruby`: runs every `tests/ruby/**/*_test.rb` file in one Ruby process (minitest).
+- `make lint-python`: `ruff check .` and `ruff format --check .`.
+- `make lint-ruby`: `rubocop`.
+
+Configuration files:
+
+- `ruff.toml`: ruff settings (target Python 3.11, line length 100, rule sets E, F, I, B, UP). `backlog/` and Markdown files are excluded, so ruff does not reformat code snippets embedded in docs.
+- `.rubocop.yml`: RuboCop settings (target Ruby 3.2). `backlog/` and `vendor/` are excluded.
+- `Makefile`: the `make` targets above. The ruff binary is set by `RUFF ?= ruff`.
+
+ruff 0.17.6 is pinned in the Dockerfile. Until the container is rebuilt, the image may not have it yet. In that case run the linter through uv:
+
+```sh
+make lint RUFF="uv tool run ruff@0.17.6"
+```
 
 ## Ruby version
 
