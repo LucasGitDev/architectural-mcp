@@ -36,6 +36,18 @@ Additional rule: do not mark a task Done without evidence for each acceptance cr
 - SketchUp and LayOut cannot run inside the container. Runtime experiments with them
   require a human operator on Windows 11.
 
+## Windows validation packs
+
+- Development happens on macOS inside the devcontainer. SketchUp and LayOut run on a separate
+  Windows 11 PC operated by a non-developer, assisted by a Claude Code agent on that PC.
+- A validation pack (`docs/research/validation-pack-N.md`) is written only when something needs
+  Windows. It is the one exception to the English-only rule: write it in Brazilian Portuguese.
+- Split every step by actor: what the Windows agent runs in the terminal and records, and what
+  the operator does by hand in SketchUp or LayOut. The operator never has to interpret technical
+  output; the agent collects it.
+- Each pack starts with a brief for the Windows agent: its role, what it may run, and what it
+  must not do (no backlog commands, no edits to the repository, never print the bridge token).
+
 ## Upstream is read-only
 
 - Never modify `../sketchup-mcp`. Read it only as reference.
