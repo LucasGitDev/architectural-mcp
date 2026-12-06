@@ -48,6 +48,11 @@ module ArchitecturalMcp
         line.force_encoding(Encoding::UTF_8)
       end
 
+      # Number of buffered bytes not yet returned as a line.
+      def pending_bytes
+        @buffer.bytesize
+      end
+
       private
 
       def check_unterminated
