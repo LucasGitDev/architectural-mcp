@@ -22,7 +22,7 @@ RUN apt-get update \
 # Python tooling lives in a virtualenv so PEP 668 (externally managed system Python)
 # does not block installs. `python` resolves to the venv interpreter via /opt/venv/bin.
 RUN python3 -m venv /opt/venv \
-    && /opt/venv/bin/pip install --no-cache-dir uv pytest \
+    && /opt/venv/bin/pip install --no-cache-dir uv pytest ruff==0.17.6 \
     && chmod -R a+rX /opt/venv
 
 ENV PATH="/opt/venv/bin:${PATH}"
@@ -52,7 +52,7 @@ RUN npm install -g "backlog.md@${BACKLOG_VERSION}" && npm cache clean --force
 
 # Debian's /etc/profile (used by login shells such as `bash -l`) resets PATH, dropping the
 # ENV PATH entries above. Symlink the tools into /usr/local/bin, which survives that reset.
-RUN for tool in python pip uv pytest; do ln -sf "/opt/venv/bin/${tool}" "/usr/local/bin/${tool}"; done \
+RUN for tool in python pip uv pytest ruff; do ln -sf "/opt/venv/bin/${tool}" "/usr/local/bin/${tool}"; done \
     && ln -sf /usr/local/bundle/bin/rubocop /usr/local/bin/rubocop
 
 # Non-root development user (uid 1000). No sudo.
