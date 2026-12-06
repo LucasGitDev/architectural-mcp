@@ -160,7 +160,7 @@ def test_bridge_error_maps_to_structured_is_error_result() -> None:
 def test_eval_ruby_absent_by_default() -> None:
     names = [tool.name for tool in _tools(create_server())]
     assert "eval_ruby" not in names
-    assert names == ["server_info"]
+    assert names == ["server_info", "sketchup_get_model_info"]
 
 
 def test_eval_ruby_present_only_when_enabled() -> None:

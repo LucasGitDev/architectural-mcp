@@ -79,7 +79,10 @@ def test_stdio_session_emits_only_jsonrpc_and_exits_on_eof() -> None:
         _send(proc, {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
         listed = _parse_jsonrpc(_next_line(lines))
         assert listed["id"] == 2
-        assert [t["name"] for t in listed["result"]["tools"]] == ["server_info"]
+        assert [t["name"] for t in listed["result"]["tools"]] == [
+            "server_info",
+            "sketchup_get_model_info",
+        ]
 
         _send(
             proc,

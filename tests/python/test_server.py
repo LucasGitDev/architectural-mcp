@@ -16,7 +16,7 @@ def test_lists_server_info_tool() -> None:
             result = await client.list_tools()
             return [tool.name for tool in result.tools]
 
-    assert asyncio.run(run()) == ["server_info"]
+    assert asyncio.run(run()) == ["server_info", "sketchup_get_model_info"]
 
 
 def test_server_info_returns_structured_metadata() -> None:
