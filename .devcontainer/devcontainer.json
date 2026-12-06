@@ -18,6 +18,7 @@
   "mounts": [
     "source=architectural-mcp-claude-config,target=/home/vscode/.claude,type=volume",
     "source=${localEnv:HOME}/.agents/skills/caveman,target=/home/vscode/.claude/skills/caveman,type=bind,readonly",
-    "source=${localEnv:HOME}/.claude/plugins/synced/156a255b-45a2-4688-a7a8-920673ed67d9_31f6bf28-d174-4412-9d81-7d6fc317a143/grill-me/skills/grill-me,target=/home/vscode/.claude/skills/grill-me,type=bind,readonly"
+    "source=${localEnv:HOME}/.claude/plugins/synced/156a255b-45a2-4688-a7a8-920673ed67d9_31f6bf28-d174-4412-9d81-7d6fc317a143/grill-me/skills/grill-me,target=/home/vscode/.claude/skills/grill-me,type=bind,readonly",
+    "source=${localWorkspaceFolder}/../sketchup-mcp,target=/workspaces/sketchup-mcp,type=bind,readonly"
   ]
 }

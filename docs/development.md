@@ -165,3 +165,7 @@ Nothing else from the host `~/.claude` or `~/.agents` is visible in the containe
 Fragile path: the `grill-me` source lives in a synced-plugin folder whose `<uuid>` is assigned by the host and may change after a re-sync. If the container stops starting after a re-sync, update that path in `.devcontainer/devcontainer.json` (find it with `find ~/.claude/plugins -type d -name grill-me`).
 
 To expose another skill, add one more bind mount with the same pattern (source = the skill directory, target under `/home/vscode/.claude/skills/`).
+
+### Upstream reference (read-only)
+
+The upstream `../sketchup-mcp` is mounted read-only at `/workspaces/sketchup-mcp`, so from the workspace (`/workspaces/architectural-mcp`) the relative path `../sketchup-mcp` resolves as on the host. The mount is read-only: nothing in the container can modify upstream. The host path (`<repo>/../sketchup-mcp`) must exist, otherwise the container fails to start. Git may refuse read-only operations on it for ownership reasons; read files directly, or use `git -c safe.directory=/workspaces/sketchup-mcp -C ../sketchup-mcp log` for history.
