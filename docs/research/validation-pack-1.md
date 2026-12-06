@@ -4,13 +4,13 @@
 > projeto. Comandos, caminhos, nomes de ferramentas, campos JSON, códigos de erro e textos impressos
 > pelos scripts ficam em inglês, exatamente como aparecem.
 
-**Requer `docs/windows-setup.md` concluído** (Windows 11 preparado: Git, `uv`, Claude Code, Codex, clone em `C:\archmcp-exp\repo`). O pacote não instala nada.
+**Requer `docs/windows-setup.md` concluído** (Windows 11 preparado: Git, `uv`, Codex, Claude Code (opcional por enquanto), clone em `C:\archmcp-exp\repo`). O pacote não instala nada.
 
 Este arquivo tem duas leituras:
 
 - **Operadora** (quem está na frente do computador): leia só "Para a operadora" logo abaixo.
-- **Agente** (o Claude Code que roda no terminal desta máquina): leia o arquivo inteiro, começando por
-  "Briefing do agente".
+- **Agente** (o Codex CLI que roda no terminal desta máquina agora; Claude Code quando houver créditos): leia o
+  arquivo inteiro, começando por "Briefing do agente" e "Modo Codex (sessão atual)".
 
 Legenda usada em todos os passos:
 
@@ -54,20 +54,22 @@ linha de cada vez:
 
 ```powershell
 cd C:\archmcp-exp\repo
-claude
+codex
 ```
 
-Quando o Claude Code abrir, escreva:
+(Se o agente desta sessão for o Claude Code, digite `claude` no lugar de `codex`. Nesta sessão, use `codex`.)
+
+Quando o agente abrir, escreva:
 
 > Leia o arquivo docs\research\validation-pack-1.md, siga o "Briefing do agente" e comece pela Parte 0.
 
-**Quando o agente pedir para fechar e abrir o Claude Code de novo.** Isso vai acontecer algumas vezes
+**Quando o agente pedir para fechar e abrir o agente de novo.** Isso vai acontecer algumas vezes
 (o programa só enxerga as ferramentas novas ao abrir). Feche a janela do PowerShell, abra outra e repita o
-`cd` e o `claude` que o agente indicar. Depois escreva a frase que ele pedir, no formato
+`cd` e o `codex` que o agente indicar. Depois escreva a frase que ele pedir, no formato
 `continue o validation-pack-1 a partir de <passo>`. O agente guarda o progresso em um arquivo, então nada
 se perde.
 
-**Pedidos de permissão.** O Claude Code vai perguntar se pode executar comandos. Responda **Yes** (apenas
+**Pedidos de permissão.** O agente (Codex ou Claude Code) vai perguntar se pode executar comandos. Responda **Yes** (apenas
 esta vez) para o que o agente disser que faz parte do teste. **Nunca escolha** "Yes, and don't ask again"
 (sim, e não perguntar mais): isso cria arquivos na pasta do projeto e invalida o teste. Se ele pedir para
 instalar algo, editar arquivos ou usar um programa chamado `backlog`, responda **No** e avise o dono do projeto.
@@ -87,11 +89,11 @@ ao dono do projeto (por e-mail ou mensagem).
 
 **Antes da sessão.** O dono do projeto já preparou o computador seguindo `docs/windows-setup.md`. Se o agente disser que falta algo, ele para e você avisa o dono.
 
-**As quatro partes da sessão.** Parte 1: o agente trabalha sozinho no terminal e você só espera e aprova pedidos. Parte 2: você usa o SketchUp e o LayOut (com o agente ajudando e anotando). Parte 3: você prepara o SketchUp e o agente chama as ferramentas do programa; começa com um reinício do Claude Code. Parte 4: o agente limpa a máquina e você confere o SketchUp no fim.
+**As quatro partes da sessão.** Parte 1: o agente trabalha sozinho no terminal e você só espera e aprova pedidos. Parte 2: você usa o SketchUp e o LayOut (com o agente ajudando e anotando). Parte 3: você prepara o SketchUp e o agente chama as ferramentas do programa; começa com um reinício do agente. Parte 4: o agente limpa a máquina e você confere o SketchUp no fim.
 
 ### Glossário curto
 
-- **Agente:** o Claude Code que roda no terminal desta máquina e conduz a sessão.
+- **Agente:** o assistente de linha de comando (Codex CLI agora; Claude Code quando houver créditos) que roda no terminal desta máquina e conduz a sessão.
 - **Bridge (ponte):** pequeno servidor TCP que a extensão Ruby abre dentro do SketchUp, só em
   `127.0.0.1`. O servidor MCP em Python conversa com o SketchUp através dela.
 - **`bridge.json`:** arquivo em `%LOCALAPPDATA%\ArchitecturalMCP\bridge.json` que a extensão escreve ao
@@ -115,9 +117,37 @@ ao dono do projeto (por e-mail ou mensagem).
 
 ## Briefing do agente (Windows)
 
-Você é o Claude Code rodando na máquina Windows 11 da operadora. Esta sessão valida o projeto Architectural
+Você é o agente (Codex CLI agora; Claude Code quando houver créditos) rodando na máquina Windows 11 da operadora. Esta sessão valida o projeto Architectural
 MCP no SketchUp 2025 e no LayOut 2025 reais. A operadora não é desenvolvedora: ela só usa a interface
 gráfica e conversa com você. Você conduz.
+
+**Se você é o Codex: este pack é para você. Siga-o. Onde o texto diz Claude Code, aplique a Codex conforme a seção Modo Codex.**
+
+### Modo Codex (sessão atual)
+
+Nesta sessão o agente é o Codex (o Claude Code ainda não tem créditos). Substituições, valendo para o pack inteiro:
+
+- **Parte 0:** `claude --version` é opcional. Claude ausente **não** é falha: registre "Claude Code indisponível".
+- **Parte 1 (A4):** rode `install-dev.ps1 -RegisterCodex` (**sem** `-RegisterClaude`: o script dá `throw` se `-RegisterClaude`
+  for passado sem o CLI `claude` no PATH). No A5, a linha `Claude Code: not registered` é esperada. O reset pula clientes fora do
+  PATH: `Remove-ClientRegistration` imprime `[SKIP  ] claude mcp remove (the claude CLI is not on PATH)`.
+- **Verificar o servidor MCP no Codex:** `codex mcp list` (terminal) e/ou `/mcp` dentro do Codex (UNVERIFIED).
+- **Reinícios.** O Codex carrega servidores MCP ao iniciar, e o registro do Codex é global (UNVERIFIED), então ele carrega em
+  **qualquer** pasta. Por isso:
+  - **R1, R2, R4:** a operadora fecha o Codex (`/quit` ou Ctrl+C, UNVERIFIED), reabre `codex` em `C:\archmcp-exp\repo` e escreve a
+    frase de retomada da tabela.
+  - **R3 e R5** (um servidor MCP ativo trava o `.venv`; abrir o Codex em outra pasta **não** evita carregar o servidor): a operadora fecha o
+    Codex, abre um PowerShell comum em `C:\archmcp-exp\repo`, cola o comando único indicado no passo (C7 passo 5 para R3; fim da Parte 3 para R5),
+    copia a saída inteira, reabre `codex` em `C:\archmcp-exp\repo` e escreve a frase de retomada, colando a saída. O agente grava a
+    saída colada no arquivo de resultados (sem token). Como o R3 já reabre em `repo` com a instalação nova, o **R4 não é necessário**
+    no Modo Codex.
+- **Parte 3:** o agente (Codex) chama as ferramentas MCP ele mesmo. **D1 é a rodada do Codex** (cliente = Codex). **D2 (rodada separada
+  do Codex) fica redundante: pule no Modo Codex.** D3 e C3 a C7 também usam o Codex. Onde um passo manda ler o "log do Claude Code",
+  procure o equivalente do Codex (local UNVERIFIED, só leitura); se não achar, registre "log não encontrado".
+- **E2:** `claude mcp get architectural-mcp` é pulado se o Claude Code estiver ausente (registre "Claude Code indisponível").
+- **Cobertura da metade Claude (TASK-27) adiada.** Pendente para quando houver Claude Code: (1) D1 com o Claude Code como cliente;
+  (2) registro com `-RegisterClaude` no A4 e `Claude Code: registered` no A5 e E2 (incluindo `claude mcp get`); (3) reinícios com escopo
+  local da pasta `repo` (R3 e R5 reabrindo em `C:\archmcp-exp`, como na tabela de reinícios); (4) leitura do log MCP do Claude Code (C3, C7).
 
 ### Seu papel
 
@@ -127,14 +157,14 @@ gráfica e conversa com você. Você conduz.
    simples, com o caminho de menu e os blocos de código para copiar e colar, e **espere a confirmação
    ("feito")** antes de seguir. Depois faça as perguntas de observação do passo, concretas (sim/não,
    "o que estava escrito na janela?"), e registre as respostas.
-4. Você é o cliente MCP em teste nas Partes C e D: chame você mesmo as ferramentas `architectural-mcp`
+4. Você (o agente atual, Codex) é o cliente MCP em teste nas Partes C e D: chame você mesmo as ferramentas `architectural-mcp`
    (nomes `mcp__architectural-mcp__<nome>`) e registre o JSON bruto.
 5. Registre tudo em `C:\archmcp-exp\out\validation-pack-1-results.md`, usando os IDs dos passos.
 6. Ao final (depois de E3), diga à operadora para enviar `validation-pack-1-results.md` ao dono do projeto.
 
 ### Regras (sem exceção)
 
-- Execute só os comandos que estão neste pacote. **Não rode `backlog`**: o `CLAUDE.md` do repositório pede
+- Execute só os comandos que estão neste pacote. **Não rode `backlog`**: o `AGENTS.md`/`CLAUDE.md` do repositório pede
   isso, mas ignore-o nesta sessão.
 - **Nunca edite arquivos do repositório** (`C:\archmcp-exp\repo`). O resultado do pacote depende de o checkout
   ficar limpo (`dirty` `false`). Seus arquivos de trabalho ficam só em `C:\archmcp-exp\out`.
@@ -146,7 +176,7 @@ gráfica e conversa com você. Você conduz.
 - Nunca use `-Force` nos scripts (invalida o teste).
 - Não corrija nada, não edite scripts, não improvise alternativas (ver "Se algo falhar").
 - Se a operadora for aprovar permissões, oriente: "Yes" só desta vez; nunca "don't ask again" (cria
-  `.claude\` no repositório e suja o checkout).
+  arquivos de configuração do agente, como `.claude\`, no repositório e suja o checkout).
 - Operações destrutivas no SketchUp só as que o pacote manda, e só sobre os arquivos `archmcp_exp_*`.
 
 ### Como conduzir um passo
@@ -181,10 +211,10 @@ está no repositório.
 
 ### Reinícios e retomada
 
-Este mesmo Claude Code é o cliente MCP em teste, e servidores MCP só carregam ao iniciar a sessão. Por isso
+Este mesmo agente é o cliente MCP em teste, e servidores MCP só carregam ao iniciar a sessão. Por isso
 a sessão precisa ser reiniciada nestes pontos. Antes de pedir, grave `PROGRESSO` no arquivo de resultados.
 
-| Ponto | Quando | Onde reabrir o Claude Code | Frase que a operadora diz |
+| Ponto | Quando | Onde reabrir o agente (Codex: ver Modo Codex) | Frase que a operadora diz |
 | --- | --- | --- | --- |
 | R1 | Fim da Parte 2, início da Parte 3 (depois do registro feito no A4) | `C:\archmcp-exp\repo` | `continue o validation-pack-1 a partir da Parte 3` |
 | R2 | C7, depois de apagar o `build_info.json` | `C:\archmcp-exp\repo` | `continue o validation-pack-1 a partir de C7 passo 3` |
@@ -193,8 +223,9 @@ a sessão precisa ser reiniciada nestes pontos. Antes de pedir, grave `PROGRESSO
 | R5 | Antes da Parte 4 (o reset apaga o `.venv`) | `C:\archmcp-exp` (**não** o `repo`) | `continue o validation-pack-1 a partir de E1` |
 
 Instrução à operadora em cada ponto: "Feche esta janela do PowerShell, abra outra, digite `cd <pasta>` e
-depois `claude`, e escreva: `<frase>`". O registro do servidor é no escopo local da pasta `repo`
-(UNVERIFIED), então começar de `C:\archmcp-exp` evita carregar o servidor MCP (e travar o `.venv`).
+depois `claude`, e escreva: `<frase>`" (com Codex, `codex` no lugar de `claude`, e as regras de R3/R5 do Modo Codex). Com Claude Code, o registro
+é no escopo local da pasta `repo` (UNVERIFIED), então começar de `C:\archmcp-exp` evita carregar o servidor MCP (e travar o `.venv`). **Com Codex isso não vale**
+(registro global, UNVERIFIED): em R3 e R5 a operadora roda ela mesma o comando do passo.
 
 **Ao ser reaberto com "continue o validation-pack-1 a partir de X":**
 
@@ -243,7 +274,7 @@ depois `claude`, e escreva: `<frase>`". O registro do servidor é no escopo loca
   - C3 falhando (sem conexão, `bridge_unavailable` com o SketchUp rodando) bloqueia D1 e D2. Rode C5 e C6 se
     possível e vá para E.
   - B2 ou B3 falhando não bloqueia os demais.
-  - Um cliente que não inicia (Claude Code ou Codex) bloqueia só a parte dele em D.
+  - Um cliente que não inicia (Codex ou, quando houver, Claude Code) bloqueia só a parte dele em D.
 - Se o SketchUp parar de responder, registre quando, mate o processo (`Stop-Process -Name SketchUp -Force`) e
   siga; rode o E2 depois dos passos restantes.
 - Rode sempre o E2 por último, mesmo depois de falhas, para deixar a máquina limpa.
@@ -265,7 +296,7 @@ Os IDs dos passos (A1, B0, C3, D1.2, E1 ...) são estáveis; as Partes os agrupa
 `scripts/windows/*.ps1` (instalar, status, resetar) funcionam e são repetíveis; (2) a extensão Ruby carrega,
 abre a ponte local e a encerra direito; (3) os experimentos TASK-8 (0 a 6) respondem se a ponte por
 timer + TCP e a automação do LayOut são viáveis (decisão da ADR 0003); (4) o servidor MCP fala com a extensão
-e entrega as ferramentas de leitura ao Claude Code e ao Codex; (5) a máquina volta ao estado limpo. Cada item
+e entrega as ferramentas de leitura ao Codex (e ao Claude Code quando houver créditos); (5) a máquina volta ao estado limpo. Cada item
 "UNVERIFIED" de `docs/research/validation-pending.md` (V-001 a V-033) é conferido aqui. Fora do escopo:
 ferramentas do LayOut no MCP (pacote 2; V-013 e a forma completa de V-028).
 
@@ -285,7 +316,7 @@ faltar, pare e diga à operadora para avisar o dono.
    git status --short
    git --version
    uv --version
-   claude --version
+   claude --version   # opcional no Modo Codex
    codex --version
    $PSVersionTable.PSVersion
    Get-ExecutionPolicy -List
@@ -295,7 +326,7 @@ faltar, pare e diga à operadora para avisar o dono.
 2. `👤 Você (SketchUp/LayOut)`: feche o SketchUp, o LayOut e o Codex, se estiverem abertos.
 3. `🤖 Agente (terminal)`: crie o arquivo de resultados com o cabeçalho (ver "Arquivo de resultados"), o commit sob teste e a data/hora, e grave o bloco `Parte 0`.
 
-**Esperado:** Windows com compilação 22000 ou maior; `git`, `uv`, `claude`, `codex` imprimem versões; `git status --short` não imprime nada;
+**Esperado:** Windows com compilação 22000 ou maior; `git`, `uv`, `codex` imprimem versões (`claude` opcional: se faltar, registre "Claude Code indisponível"); `git status --short` não imprime nada;
 `Get-Process` não imprime nada; PowerShell 5.1; pelo menos 2 GB livres. `pwsh` é opcional (A5).
 
 **Registrar:** commit sob teste (`git rev-parse --short HEAD`, comparado em C3, A5 e E1), `git log -1 --oneline`, versões,
@@ -351,29 +382,31 @@ sem erro, e a linha final `Reset complete. Next: git pull or checkout the versio
 
 ### A4. Instalar com os dois registros, duas vezes (V-015, V-017, V-018, V-019, V-021)
 
-**Objetivo:** instalar a extensão e o servidor Python e registrar o servidor no Claude Code e no Codex; a segunda execução deve terminar no mesmo estado.
+**Objetivo:** instalar a extensão e o servidor Python e registrar o servidor no Codex (e no Claude Code, se disponível); a segunda execução deve terminar no mesmo estado.
 
 1. `🤖 Agente (terminal)`: rode duas vezes (exige rede na primeira):
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts\windows\install-dev.ps1 -RegisterClaude -RegisterCodex
-   powershell -ExecutionPolicy Bypass -File scripts\windows\install-dev.ps1 -RegisterClaude -RegisterCodex
+   powershell -ExecutionPolicy Bypass -File scripts\windows\install-dev.ps1 -RegisterCodex
+   powershell -ExecutionPolicy Bypass -File scripts\windows\install-dev.ps1 -RegisterCodex
    ```
+
+   Modo Codex: **sem** `-RegisterClaude`. Quando houver Claude Code, use `-RegisterClaude -RegisterCodex`.
 2. `🤖 Agente (terminal)`: se a pasta Plugins impressa em `Plugins :` for diferente de
    `%APPDATA%\SketchUp\SketchUp 2025\SketchUp\Plugins`, registre o caminho real (V-015).
 
 **Esperado:** cabeçalho `install-dev: Architectural MCP development install` com `Resolved paths:`;
 `[RUN   ] uv sync (in ...)` sem erro; linhas `[REMOVE]` ou `[SKIP  ]` da instalação anterior; `[CREATE]`,
 `[COPY  ]` para o loader `architectural_mcp.rb` e a pasta `architectural_mcp\`; `[WRITE ]` de `build_info.json`;
-`[RUN   ] claude mcp remove architectural-mcp ...` e `[RUN   ] claude mcp add --transport stdio architectural-mcp -- uv run --directory C:\archmcp-exp\repo architectural-mcp`,
-seguido de `registered with Claude Code in local scope for ...`; o mesmo para o Codex
+(só com Claude Code: `[RUN   ] claude mcp remove architectural-mcp ...` e `[RUN   ] claude mcp add --transport stdio architectural-mcp -- uv run --directory C:\archmcp-exp\repo architectural-mcp`,
+seguido de `registered with Claude Code in local scope for ...`); o mesmo para o Codex
 (`codex mcp add architectural-mcp -- uv run ...` e `registered with Codex.`). Se `codex mcp remove`
 não existir, o script avisa (`codex mcp remove did not succeed ...`) e continua. Termina com
 `Done. Extension version X, commit <7 caracteres>.` sem `(dirty)`. A segunda execução termina igual
 (agora com `[REMOVE]` onde a primeira tinha `[SKIP  ]`).
 
 **Registrar:** saída da segunda execução (a primeira também, se falhou).
-Atenção: o Claude Code **desta sessão** ainda não enxerga o servidor recém-registrado (ver R1).
+Atenção: o agente **desta sessão** ainda não enxerga o servidor recém-registrado (ver R1).
 
 
 ### A5. Status
@@ -392,7 +425,7 @@ Atenção: o Claude Code **desta sessão** ainda não enxerga o servidor recém-
 `build_info.json: version X, commit <igual ao commit sob teste>, dirty False, built_at ...`;
 `bridge.json: absent (...); the bridge is not running`; `config.json absent (...); defaults apply, eval_ruby is disabled`;
 `Checkout commit <igual> , extension source version X`; `.venv: present`; `uv: uv <versão>`;
-`Claude Code: registered (for the repository folder)`; `Codex: registered`.
+`Codex: registered`; `Claude Code: registered (for the repository folder)` só se registrado (no Modo Codex: `Claude Code: not registered`, esperado).
 
 
 Ao terminar a Parte 1, avise: "Terminei a parte do terminal. Agora é com você, no SketchUp."
@@ -427,7 +460,7 @@ e não remove nada (nenhuma linha `[REMOVE]`).
 
 
 Se o reset removeu algo (linhas `[REMOVE]`) em vez de recusar, registre `falhou` e o agente roda de novo
-`powershell -ExecutionPolicy Bypass -File scripts\windows\install-dev.ps1 -RegisterClaude -RegisterCodex` (comando deste pacote) antes de seguir.
+`powershell -ExecutionPolicy Bypass -File scripts\windows\install-dev.ps1 -RegisterCodex` (comando deste pacote; `-RegisterClaude` só com Claude Code) antes de seguir.
 
 ### A6. Primeira abertura do SketchUp (V-004, V-007, V-009, V-015)
 
@@ -807,12 +840,12 @@ SYSTEM e Administrators (ACL padrão herdada; é UNVERIFIED que isso seja aceit�
 
 ### Início da Parte 3: reinício R1 e retomada (obrigatório)
 
-O servidor MCP foi registrado no A4, mas o Claude Code só o carrega ao iniciar. Por isso, **antes de qualquer outro passo desta parte**:
+O servidor MCP foi registrado no A4, mas o agente só o carrega ao iniciar. Por isso, **antes de qualquer outro passo desta parte**:
 
 1. `🤖 Agente (terminal)`: confirme que `PROGRESSO` está gravado como "Parte 3 (R1, depois C3)" e diga à operadora: "Feche esta janela do PowerShell, abra outra, digite
-   `cd C:\archmcp-exp\repo` e depois `claude`, e escreva: `continue o validation-pack-1 a partir da Parte 3`. Deixe o SketchUp aberto."
+   `cd C:\archmcp-exp\repo` e depois `codex` (ou `claude`), e escreva: `continue o validation-pack-1 a partir da Parte 3`. Deixe o SketchUp aberto."
 2. (sessão reaberta) `🤖 Agente (terminal)`: siga "Ao ser reaberto" do briefing. Confirme que as ferramentas `mcp__architectural-mcp__*` existem para você e rode
-   `claude mcp get architectural-mcp`; registre o estado como `C1 (parte MCP)` (UNVERIFIED o formato; deve indicar conectado). Se o servidor aparecer
+   `codex mcp list` (e `/mcp` no Codex, UNVERIFIED; com Claude Code, `claude mcp get architectural-mcp`); registre o estado como `C1 (parte MCP)` (UNVERIFIED o formato; deve indicar conectado). Se o servidor aparecer
    como falhou ou ausente: registre o texto, marque `falhou` e use "Se algo falhar".
 3. Continue em C3.
 
@@ -838,7 +871,7 @@ ferramentas são de somente leitura).
    os três devem ser iguais e `dirty` deve ser `false`.
 5. `🤖 Agente (terminal)`: procure um `WARNING` de versão ou commit no log MCP do cliente (formato
    `extension/server mismatch: ...`). O local do log é UNVERIFIED: tente localizar, só lendo, a pasta de log MCP do
-   Claude Code (provavelmente sob `$env:LOCALAPPDATA`; procure por arquivos recentes que citem `architectural-mcp`) e
+   cliente (Codex agora, ou Claude Code; provavelmente sob `$env:LOCALAPPDATA`; procure por arquivos recentes que citem `architectural-mcp`) e
    procurar `mismatch`. Se não achar, registre "log não encontrado". Nunca registre trechos que contenham o token.
 
 **Esperado:** `server_info` devolve `name` `architectural-mcp`, `version`, `commit` igual ao commit sob teste,
@@ -891,7 +924,7 @@ funciona (reconexão; o SketchUp substitui o arquivo obsoleto).
 ### C7. `build_info.json` ausente (V-020)
 
 **Objetivo:** confirmar que sem `build_info.json` a extensão reporta commit `unknown` e o servidor avisa.
-Este passo tem três reinícios (R2, R3, R4), porque o Claude Code é o cliente e o servidor Python trava o `.venv`.
+Este passo tem três reinícios (R2, R3, R4), porque o agente é o cliente MCP e o servidor Python trava o `.venv`. No Modo Codex, R3 e R5 são feitos pela operadora (ver Modo Codex) e o R4 é dispensado.
 
 1. `👤 Você (SketchUp/LayOut)`: feche o SketchUp (`File > Exit`). Escreva `feito`.
 2. `🤖 Agente (terminal)`: apague o arquivo:
@@ -908,15 +941,26 @@ Este passo tem três reinícios (R2, R3, R4), porque o Claude Code é o cliente 
    (formato `extension/server mismatch: commit cannot be compared (extension 'unknown', server '<commit>')`; local
    do log UNVERIFIED, como no C3 passo 5).
 5. `👤 Você (SketchUp/LayOut)`: feche o SketchUp. Escreva `feito`. Depois o agente grava
-   `PROGRESSO: próximo passo = C7 passo 5` e pede o reinício **R3** (reabrir em `C:\archmcp-exp`, **não** em
+   `PROGRESSO: próximo passo = C7 passo 5` (Modo Codex: `C7 passo 6`) e pede o reinício **R3** (com Claude Code: reabrir em `C:\archmcp-exp`, **não** em
    `repo`; frase `continue o validation-pack-1 a partir de C7 passo 5`).
-6. (depois de R3) `🤖 Agente (terminal)`: `cd C:\archmcp-exp\repo` e restaure a instalação:
+
+   **R3 no Modo Codex (a operadora executa a reinstalação):** o agente diz: "Feche o Codex (`/quit` ou Ctrl+C). Abra um PowerShell comum, cole esta linha,
+   espere terminar e copie toda a saída:
+
+   ```powershell
+   cd C:\archmcp-exp\repo; powershell -ExecutionPolicy Bypass -File scripts\windows\install-dev.ps1 -RegisterCodex
+   ```
+
+   Depois abra `codex` em `C:\archmcp-exp\repo` e escreva: `continue o validation-pack-1 a partir de C7 passo 6`, colando a saída."
+   O agente grava a saída colada (esperado: termina com `Done. Extension version X, commit <7 caracteres>.`) e segue para o passo 7
+   (o R4 é dispensado, pois o Codex já foi reaberto em `repo`).
+6. (com Claude Code, depois de R3) `🤖 Agente (terminal)`: `cd C:\archmcp-exp\repo` e restaure a instalação:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\windows\install-dev.ps1 -RegisterClaude -RegisterCodex
    ```
 
-   Grave `PROGRESSO: próximo passo = D1.1` e peça o reinício **R4** (reabrir em `C:\archmcp-exp\repo`; frase
+   Grave `PROGRESSO: próximo passo = D1.1` e peça o reinício **R4** (Modo Codex: dispensado; reabrir em `C:\archmcp-exp\repo`; frase
    `continue o validation-pack-1 a partir de D1.1`).
 7. (depois de R4) `👤 Você (SketchUp/LayOut)`: abra o SketchUp e abra `C:\archmcp-exp\out\archmcp_exp_fixture.skp`,
    para o bloco D. Escreva `feito`.
@@ -931,14 +975,14 @@ Este passo tem três reinícios (R2, R3, R4), porque o Claude Code é o cliente 
 
 **Objetivo geral:** conferir, contra o que a operadora vê no SketchUp, o resultado de cada ferramenta de leitura
 (`sketchup_get_model_info`, `sketchup_list_scenes`, `sketchup_list_tags`, `sketchup_get_selection`,
-`sketchup_get_entity`) no Claude Code (D1, o próprio agente) e no Codex (D2).
+`sketchup_get_entity`) no cliente MCP: D1 (o próprio agente; no Modo Codex, o Codex) e D2 (rodada separada do Codex, **pular no Modo Codex**).
 
 Fatos do fixture (de `experiments/fixture/generate_fixture.rb`): seis grupos no nível superior (`wall_south`,
 `wall_north`, `wall_west`, `wall_east`, `door`, `window`) mais um plano de corte; extensões da caixa em metros
 x 0 a 8, y 0 a 6,05, z 0 a 3; cenas `Plan`, `Elevation`, `Section`, todas ortográficas; uma tag, a padrão
 `Untagged`. Valores marcados UNVERIFIED dependem do comportamento do SketchUp: registre o que for visto.
 
-### D1. Claude Code (o agente chama as ferramentas)
+### D1. Cliente = o agente atual (Codex no Modo Codex; Claude Code quando houver) chama as ferramentas
 
 Mesma regra do bloco C: cada chamada é uma única vez e o JSON bruto é registrado.
 
@@ -947,7 +991,7 @@ Mesma regra do bloco C: cada chamada é uma única vez e o JSON bruto é registr
 **Objetivo:** confirmar que o servidor expõe exatamente as seis ferramentas esperadas e que `eval_ruby` está desligado.
 
 1. `🤖 Agente (terminal)`: liste os nomes exatos das ferramentas do servidor `architectural-mcp` que você enxerga (sem executar nenhuma).
-   Se necessário, confirme com `claude mcp get architectural-mcp`.
+   Se necessário, confirme com `codex mcp list` (ou `claude mcp get architectural-mcp` com Claude Code).
 2. `🤖 Agente (terminal)`: `Test-Path "$env:APPDATA\ArchitecturalMCP\config.json"` (esperado `False`).
 
 **Esperado:** exatamente `server_info`, `sketchup_get_model_info`, `sketchup_list_scenes`, `sketchup_list_tags`,
@@ -1080,7 +1124,7 @@ Não é preciso ação da operadora aqui.
 - `999999999`: erro com código `not_found` e `data.persistent_id` 999999999.
 - `0`: erro `invalid_params` levantado pelo servidor (`persistent_id must be a positive integer.`; o SDK ou o cliente podem recusar antes, registre o texto).
 
-### D2. Codex (TASK-27)
+### D2. Codex (TASK-27) (pular no Modo Codex: o D1 já é a rodada do Codex)
 
 **Objetivo:** repetir no Codex as consultas do D1 e ver que o resultado é o mesmo.
 
@@ -1119,9 +1163,9 @@ Antes de cada chamada, o agente pede à operadora (`👤 Você (SketchUp/LayOut)
 **D2.7. `sketchup_get_entity` com o id da parede sul, depois `999999999`.** `P-ENTIDADE` com `<ID>` = o `persistent_id` da parede sul
 anotado no D1.8 (os ids são os mesmos porque o modelo é o mesmo), e depois com `999999999`. Esperado: entidade como no D1.9; e `not_found`.
 
-**Registrar (D2):** resposta literal de cada passo e diferenças em relação ao Claude Code. Se usou o plano B, diga.
+**Registrar (D2):** resposta literal de cada passo e diferenças em relação ao D1 (ou ao Claude Code, quando houver). Se usou o plano B, diga.
 
-### D3. Mais de 500 selecionados (V-033, Claude Code)
+### D3. Mais de 500 selecionados (V-033)
 
 **Objetivo:** confirmar que a seleção é truncada em 500 entidades e que `count` e `truncated` refletem isso.
 Na cópia de trabalho; **não salve depois**.
@@ -1150,6 +1194,16 @@ Na cópia de trabalho; **não salve depois**.
 (reabrir em `C:\archmcp-exp`, **não** em `repo`; frase `continue o validation-pack-1 a partir de E1`). Antes disso,
 a operadora fecha o SketchUp, o LayOut e qualquer janela do Codex.
 
+**R5 no Modo Codex (a operadora executa o reset):** o agente diz: "Feche o Codex (`/quit` ou Ctrl+C). Abra um PowerShell comum, cole esta linha, espere
+terminar e copie toda a saída:
+
+```powershell
+cd C:\archmcp-exp\repo; powershell -ExecutionPolicy Bypass -File scripts\windows\reset-dev.ps1
+```
+
+Depois abra `codex` em `C:\archmcp-exp\repo` e escreva: `continue o validation-pack-1 a partir de E1`, colando a saída." O agente grava a saída
+colada; o reset do E1 passo 1 é repetido e deve ser idempotente (`Removed 0 item(s)`).
+
 ---
 
 ## Parte 4: Reset final (25 min)
@@ -1157,7 +1211,7 @@ a operadora fecha o SketchUp, o LayOut e qualquer janela do Codex.
 **Quem faz:** o agente roda os scripts; a operadora instala o `.rbz` no SketchUp (E1) e confere o SketchUp (E3).
 
 **Objetivo geral:** validar o caminho de instalação por pacote (`.rbz`) e deixar a máquina limpa.
-SketchUp e LayOut fechados. O Claude Code desta sessão foi aberto em `C:\archmcp-exp` (R5), então não segura o `.venv`.
+SketchUp e LayOut fechados. O agente desta sessão foi reaberto depois do reset (R5; no Modo Codex, depois do reset feito pela operadora), então não segura o `.venv`.
 
 ### E1. Instalação por pacote e reset (V-020, V-023)
 
@@ -1196,15 +1250,15 @@ Plugins, o menu existe e o commit confere.
    powershell -ExecutionPolicy Bypass -File scripts\windows\reset-dev.ps1
    powershell -ExecutionPolicy Bypass -File scripts\windows\reset-dev.ps1
    powershell -ExecutionPolicy Bypass -File scripts\windows\status.ps1
-   claude mcp get architectural-mcp
    codex mcp list
+   claude mcp get architectural-mcp   # pule se o Claude Code estiver ausente
    ```
 2. Opcional: acrescente `-ExperimentsOutDir C:\archmcp-exp\out` ao reset para apagar os `archmcp_exp_*`. O arquivo
    `validation-pack-1-results.md` não começa com `archmcp_exp_`, então o reset não o toca; **não o apague**.
 
 **Esperado:** a segunda execução do reset não muda nada (`Removed 0 item(s)`); o status mostra loader e pasta `absent`, `bridge.json: absent`,
 `config.json absent`, `.venv: absent`, `Claude Code: not registered (exit N)` e `Codex: not registered or list failed (exit N)`;
-`claude mcp get architectural-mcp` falha; `codex mcp list` não lista `architectural-mcp`. Os arquivos em `C:\archmcp-exp\out` ficam, salvo a limpeza opcional.
+`claude mcp get architectural-mcp` falha (só com Claude Code); `codex mcp list` não lista `architectural-mcp`. Os arquivos em `C:\archmcp-exp\out` ficam, salvo a limpeza opcional.
 
 ### E3. Sem entrada antiga (V-023)
 
@@ -1235,7 +1289,7 @@ Todo V-ID de `docs/research/validation-pending.md` e o passo que o verifica (33 
 
 | V-ID | Passo | V-ID | Passo |
 | --- | --- | --- | --- |
-| V-001 | B0 a B6 | V-018 | A4, A5, E2 |
+| V-001 | B0 a B6 | V-018 | A4, A5, E2 (metade Codex; Claude adiada) |
 | V-002 | C3, C4 | V-019 | Parte 0 (política), A1 a A5, E1, E2 |
 | V-003 | C4 | V-020 | C3, C7, E1 |
 | V-004 | A6, B2 (2e) | V-021 | A2 a A5, E2 (segundas execuções, `-KeepConfig`, pwsh 7 opcional) |
@@ -1251,7 +1305,9 @@ Todo V-ID de `docs/research/validation-pending.md` e o passo que o verifica (33 
 | V-014 | B3 (3c) | V-031 | D1.9 |
 | V-015 | A4, A6 | V-032 | D1.8, D1.9, D3 |
 | V-016 | A1 | V-033 | D1.9 (`not_found`), D3 (mais de 500) |
-| V-017 | A4, A5, E2 | | |
+| V-017 | A4, A5, E2 (metade Codex; Claude adiada) | | |
+
+No Modo Codex, a metade Claude Code de V-015, V-017, V-018, V-022, V-024 a V-033 (D1 via Claude, registro Claude, `claude mcp get`) fica pendente; ver "Modo Codex (sessão atual)". Os IDs com D1 contam como cobertos pelo Codex.
 
 Dois itens só são verificáveis em parte agora porque dependem de ferramentas do LayOut: V-013 (só no pacote 2) e a forma completa de V-028.
 
@@ -1261,5 +1317,5 @@ Dois itens só são verificáveis em parte agora porque dependem de ferramentas 
 
 - Hipóteses desta versão do pacote, todas UNVERIFIED: que o registro do servidor no escopo local de `repo` não carrega em sessões abertas
   em `C:\archmcp-exp`; que `codex exec` carrega e chama ferramentas MCP; que o Ruby Console aceita `Ctrl+A`/`Ctrl+C`;
-  que `claude mcp get architectural-mcp` mostra o estado de conexão; onde o Claude Code grava o log MCP.
+  que `claude mcp get architectural-mcp` mostra o estado de conexão; que o registro do Codex é global; que `/quit`, `/mcp` e `codex mcp list` funcionam como descrito; onde Codex e Claude Code gravam o log MCP.
 
