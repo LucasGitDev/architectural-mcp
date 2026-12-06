@@ -83,6 +83,9 @@ def test_stdio_session_emits_only_jsonrpc_and_exits_on_eof() -> None:
             "server_info",
             "sketchup_get_model_info",
             "sketchup_list_scenes",
+            "sketchup_list_tags",
+            "sketchup_get_selection",
+            "sketchup_get_entity",
         ]
 
         _send(

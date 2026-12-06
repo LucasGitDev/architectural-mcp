@@ -98,7 +98,9 @@ class SketchupModelInfoTest < Minitest::Test
   end
 
   def test_register_all_registers_the_method_name
-    assert_equal ['sketchup.get_model_info', 'sketchup.list_scenes'], registry_with_info.names
+    assert_equal %w[sketchup.get_model_info sketchup.list_scenes sketchup.list_tags
+                    sketchup.get_selection sketchup.get_entity],
+                 registry_with_info.names
   end
 
   def test_dispatch_returns_the_hash_for_an_authenticated_session

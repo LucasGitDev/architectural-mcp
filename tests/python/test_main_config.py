@@ -55,7 +55,14 @@ def _list_tools(config_dir: Path) -> tuple[list[str], str]:
 
 def test_default_config_has_no_eval_ruby(tmp_path) -> None:
     names, _ = _list_tools(tmp_path)
-    assert names == ["server_info", "sketchup_get_model_info", "sketchup_list_scenes"]
+    assert names == [
+        "server_info",
+        "sketchup_get_model_info",
+        "sketchup_list_scenes",
+        "sketchup_list_tags",
+        "sketchup_get_selection",
+        "sketchup_get_entity",
+    ]
 
 
 def test_config_enables_eval_ruby(tmp_path) -> None:
@@ -68,5 +75,12 @@ def test_config_enables_eval_ruby(tmp_path) -> None:
 def test_invalid_config_falls_back_to_safe_defaults(tmp_path) -> None:
     (tmp_path / "config.json").write_text("{not json")
     names, stderr = _list_tools(tmp_path)
-    assert names == ["server_info", "sketchup_get_model_info", "sketchup_list_scenes"]
+    assert names == [
+        "server_info",
+        "sketchup_get_model_info",
+        "sketchup_list_scenes",
+        "sketchup_list_tags",
+        "sketchup_get_selection",
+        "sketchup_get_entity",
+    ]
     assert "invalid configuration" in stderr

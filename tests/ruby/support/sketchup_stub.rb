@@ -53,6 +53,125 @@ module Sketchup
     end
   end
 
+  # Stand-in for Sketchup::Layers: iterates the layers (tags) in order and reports the count.
+  class FakeLayers < FakeCollection
+    def initialize(layers = [])
+      super(layers.size)
+      @layers = layers
+    end
+
+    def each(&)
+      @layers.each(&)
+    end
+  end
+
+  # Stand-in for Sketchup::Layer: name, visibility and parent folder (nil at the top level).
+  class FakeLayer
+    attr_accessor :name, :folder
+    attr_writer :visible
+
+    def initialize(name:, visible: true, folder: nil)
+      @name = name
+      @visible = visible
+      @folder = folder
+    end
+
+    def visible?
+      @visible
+    end
+  end
+
+  # Stand-in for Sketchup::LayerFolder: name and parent folder (nil at the top level).
+  class FakeLayerFolder
+    attr_accessor :name, :folder
+
+    def initialize(name:, folder: nil)
+      @name = name
+      @folder = folder
+    end
+  end
+
+  # Stand-in for Sketchup::Selection: iterates the selected entities and reports the count.
+  class FakeSelection < FakeCollection
+    def initialize(entities = [])
+      super(entities.size)
+      @entities = entities
+    end
+
+    def each(&)
+      @entities.each(&)
+    end
+  end
+
+  # Stand-in for Sketchup::Entity. The base class has persistent_id and typename, and no name.
+  class Entity
+    attr_reader :persistent_id, :typename
+
+    def initialize(persistent_id:, typename: 'Entity')
+      @persistent_id = persistent_id
+      @typename = typename
+    end
+  end
+
+  # Stand-in for Sketchup::Drawingelement: layer (tag), bounds and material. Bounds default to an
+  # empty box and material to nil (no material).
+  class Drawingelement < Entity
+    attr_accessor :layer, :material
+    attr_writer :bounds
+
+    def initialize(persistent_id:, typename: 'Drawingelement', layer: nil, bounds: nil, material: nil)
+      super(persistent_id: persistent_id, typename: typename)
+      @layer = layer
+      @bounds = bounds
+      @material = material
+    end
+
+    def bounds
+      @bounds || Geom::BoundingBox.new
+    end
+  end
+
+  # Stand-in for Sketchup::Group: a drawing element with a name and a definition.
+  class Group < Drawingelement
+    attr_accessor :name, :definition
+
+    def initialize(persistent_id:, typename: 'Group', name: nil, definition: nil, **)
+      super(persistent_id: persistent_id, typename: typename, **)
+      @name = name
+      @definition = definition
+    end
+  end
+
+  # Stand-in for Sketchup::ComponentInstance: a drawing element with a name and a definition.
+  class ComponentInstance < Drawingelement
+    attr_accessor :name, :definition
+
+    def initialize(persistent_id:, typename: 'ComponentInstance', name: nil, definition: nil, **)
+      super(persistent_id: persistent_id, typename: typename, **)
+      @name = name
+      @definition = definition
+    end
+  end
+
+  # Stand-in for Sketchup::ComponentDefinition: name only.
+  class FakeDefinition
+    attr_accessor :name
+
+    def initialize(name:)
+      @name = name
+    end
+  end
+
+  # Stand-in for Sketchup::Material: name and display_name.
+  class FakeMaterial
+    attr_accessor :name, :display_name
+
+    def initialize(name:, display_name: name)
+      @name = name
+      @display_name = display_name
+    end
+  end
+
   # Stand-in for Geom::Vector3d: x, y, z numbers and a non-mutating normalize.
   FakeVector = Struct.new(:x, :y, :z) do
     def normalize
@@ -102,10 +221,12 @@ module Sketchup
   end
 
   # Records the undo-step lifecycle so tests can assert on it, and holds the model fields the
-  # model info handler reads.
+  # model info, list scenes, tags and selection handlers read. Entities are looked up by
+  # persistent id in `persistent_entities`, as Model#find_entity_by_persistent_id does.
   class FakeModel
-    attr_accessor :path, :title, :modified, :bounds, :entities, :pages, :layers, :options
-    attr_reader :calls
+    attr_accessor :path, :title, :modified, :bounds, :entities, :pages, :layers, :options,
+                  :selection
+    attr_reader :calls, :persistent_entities
 
     def initialize
       @calls = []
@@ -115,12 +236,19 @@ module Sketchup
       @bounds = Geom::BoundingBox.new
       @entities = FakeCollection.new(0)
       @pages = FakePages.new
-      @layers = FakeCollection.new(0)
+      @layers = FakeLayers.new
+      @selection = FakeSelection.new
+      @persistent_entities = {}
       @options = { 'UnitsOptions' => { 'LengthUnit' => 4, 'LengthPrecision' => 3 } }
     end
 
     def modified?
       @modified
+    end
+
+    # Returns the entity with this persistent id, or nil when there is none.
+    def find_entity_by_persistent_id(persistent_id)
+      @persistent_entities[persistent_id]
     end
 
     # The second argument is positional, as in the SketchUp API. Callers always pass it.
