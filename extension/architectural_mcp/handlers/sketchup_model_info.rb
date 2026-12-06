@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative 'geometry'
+
 module ArchitecturalMcp
   module Handlers
     # `sketchup.get_model_info`: read-only summary of the active SketchUp model.
@@ -12,20 +14,15 @@ module ArchitecturalMcp
     # - Sketchup::Model#path, #title, #modified?, #bounds, #entities, #pages, #layers, #options:
     #   https://ruby.sketchup.com/Sketchup/Model.html
     # - Geom::BoundingBox#empty?, #min, #max: https://ruby.sketchup.com/Geom/BoundingBox.html
-    # - Geom::Point3d#x, #y, #z (return Length): https://ruby.sketchup.com/Geom/Point3d.html
     # - Sketchup::Entities#size: https://ruby.sketchup.com/Sketchup/Entities.html
     # - Sketchup::Pages#size: https://ruby.sketchup.com/Sketchup/Pages.html
     # - Sketchup::Layers#size (Layers is the tags collection): https://ruby.sketchup.com/Sketchup/Layers.html
     # - Sketchup::OptionsProvider#[] (UnitsOptions): https://ruby.sketchup.com/Sketchup/OptionsProvider.html
     # - Sketchup.version: https://ruby.sketchup.com/Sketchup.html
-    # - Length is stored internally in inches: https://ruby.sketchup.com/Length.html
+    # - Length to metres and bounds: see geometry.rb (same cited APIs)
     module SketchupModelInfo
       METHOD = 'sketchup.get_model_info'
       DEFAULT_MODEL_PROVIDER = -> { Sketchup.active_model }
-
-      # Internal SketchUp length unit is the inch (https://ruby.sketchup.com/Length.html).
-      INCH_TO_METER = 0.0254
-      METER_DECIMALS = 6
 
       # UNVERIFIED: the official docs do not list the integer values of UnitsOptions 'LengthUnit'
       # (https://ruby.sketchup.com/Sketchup/OptionsProvider.html mentions only the key names).
@@ -53,7 +50,7 @@ module ArchitecturalMcp
         {
           **identity(model),
           **units(model),
-          'bounds_m' => bounds_m(model.bounds),
+          'bounds_m' => Geometry.bounds_m(model.bounds),
           **counts(model),
           'sketchup_version' => Sketchup.version
         }
@@ -81,25 +78,7 @@ module ArchitecturalMcp
         LENGTH_UNITS.fetch(code, 'unknown')
       end
 
-      # An empty bounding box has no meaningful min or max, so it is reported as null.
-      # UNVERIFIED: the docs say min/max of an empty box return undefined values, which is why
-      # empty? is checked first.
-      def self.bounds_m(bounds)
-        return nil if bounds.empty?
-
-        { 'min' => point_m(bounds.min), 'max' => point_m(bounds.max) }
-      end
-
-      def self.point_m(point)
-        { 'x' => to_m(point.x), 'y' => to_m(point.y), 'z' => to_m(point.z) }
-      end
-
-      def self.to_m(length)
-        (length.to_f * INCH_TO_METER).round(METER_DECIMALS)
-      end
-
-      private_class_method :identity, :units, :counts, :units_option, :length_unit_name,
-                           :bounds_m, :point_m, :to_m
+      private_class_method :identity, :units, :counts, :units_option, :length_unit_name
     end
   end
 end

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative 'geometry'
+
 module ArchitecturalMcp
   module Handlers
     # `sketchup.list_scenes`: read-only list of the model's scenes (Sketchup::Page) with a
@@ -34,15 +36,13 @@ module ArchitecturalMcp
     # - Geom::Vector3d#x, #y, #z (Float), #normalize (returns a new unit vector, the receiver is
     #   unchanged): https://ruby.sketchup.com/Geom/Vector3d.html
     # - Geom::Point3d#x, #y, #z (Length, stored in inches): https://ruby.sketchup.com/Geom/Point3d.html
-    # - Length is stored internally in inches: https://ruby.sketchup.com/Length.html
+    # - Length to metres: see geometry.rb (same cited APIs)
     # - LayOut index semantics: Layout::SketchUpModel#current_scene=, which says the model's scenes
     #   start at index 1: https://ruby.sketchup.com/Layout/SketchUpModel.html
     module SketchupListScenes
       METHOD = 'sketchup.list_scenes'
       DEFAULT_MODEL_PROVIDER = -> { Sketchup.active_model }
 
-      INCH_TO_METER = 0.0254
-      METER_DECIMALS = 6
       DIRECTION_DECIMALS = 6
 
       # Heuristic thresholds for `kind`. A unit vector's z component is compared against them.
@@ -118,7 +118,7 @@ module ArchitecturalMcp
       end
 
       def self.camera_fields(camera, unit)
-        { 'eye' => point_m(camera.eye), 'target' => point_m(camera.target),
+        { 'eye' => Geometry.point_m(camera.eye), 'target' => Geometry.point_m(camera.target),
           'direction' => direction_unit(unit) }
       end
 
@@ -136,10 +136,6 @@ module ArchitecturalMcp
         Array(page.layers).map(&:name)
       end
 
-      def self.point_m(point)
-        { 'x' => to_m(point.x), 'y' => to_m(point.y), 'z' => to_m(point.z) }
-      end
-
       def self.direction_unit(vector)
         {
           'x' => vector.x.to_f.round(DIRECTION_DECIMALS),
@@ -148,12 +144,8 @@ module ArchitecturalMcp
         }
       end
 
-      def self.to_m(length)
-        (length.to_f * INCH_TO_METER).round(METER_DECIMALS)
-      end
-
       private_class_method :scene, :page_fields, :section_fields, :kind_for, :camera_fields,
-                           :selected_index, :hidden_tags, :point_m, :direction_unit, :to_m
+                           :selected_index, :hidden_tags, :direction_unit
     end
   end
 end
