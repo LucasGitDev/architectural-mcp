@@ -20,8 +20,8 @@ Items marked **UNVERIFIED** were written from documentation or memory and have n
 Windows. They are tracked as V-015 to V-023 in `docs/research/validation-pending.md`.
 
 **UNVERIFIED (V-021):** the syntax of the PowerShell scripts was not machine-checked in the
-devcontainer, because `pwsh` is not installed there and must not be. They are part of the
-validation pack. If a script fails to parse, report the error text; it is a bug in the script.
+devcontainer: the image declares PowerShell 7.7.0 for syntax checks (see `docs/development.md`),
+but the scripts have not been parsed yet. They are part of the validation pack. If a script fails to parse, report the error text; it is a bug in the script.
 
 ## Prerequisites
 
