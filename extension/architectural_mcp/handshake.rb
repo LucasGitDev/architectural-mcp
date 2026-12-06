@@ -3,6 +3,7 @@
 require_relative 'errors'
 require_relative 'protocol'
 require_relative 'version'
+require_relative 'build_info'
 
 module ArchitecturalMcp
   # The first exchange on every connection: bridge.hello (docs/architecture/bridge-protocol.md,
@@ -11,12 +12,13 @@ module ArchitecturalMcp
   class Handshake
     METHOD = 'bridge.hello'
 
-    def initialize(token:, config:, registry:)
+    def initialize(token:, config:, registry:, build_info: BuildInfo.load)
       raise ArgumentError, 'token must be a non-empty String' unless token.is_a?(String) && !token.empty?
 
       @token = token
       @config = config
       @registry = registry
+      @build_info = build_info
     end
 
     # Returns the hello result, or raises BridgeError after closing the session.
@@ -67,6 +69,7 @@ module ArchitecturalMcp
       {
         'protocol_version' => Protocol::PROTOCOL_VERSION,
         'extension_version' => VERSION,
+        'extension_commit' => @build_info.commit,
         'sketchup_version' => sketchup_version,
         'ruby_version' => RUBY_VERSION,
         'methods' => @registry.names,

@@ -38,12 +38,31 @@ from architectural_mcp.bridge.protocol import (
     encode,
     error_from_wire,
 )
+from architectural_mcp.build_info import UNKNOWN, get_build_info
 from architectural_mcp.errors import BridgeError, ErrorCode, OutcomeUnknownError
 
 LOGGER = logging.getLogger("architectural_mcp.bridge")
 BRIDGE_HOST = "127.0.0.1"
 # Allow one byte more than the limit so that an over-long line is detected, not split.
 _STREAM_LIMIT = MAX_MESSAGE_BYTES + 1
+
+
+def version_mismatches(hello: Mapping[str, Any]) -> list[str]:
+    """Compare a `bridge.hello` result with this server's version and commit."""
+    own = get_build_info()
+    problems = []
+    extension_version = hello.get("extension_version")
+    if extension_version != own.version:
+        problems.append(f"extension version {extension_version!r}, server version {own.version!r}")
+    extension_commit = hello.get("extension_commit")
+    if extension_commit in (None, UNKNOWN) or own.commit == UNKNOWN:
+        problems.append(
+            f"commit cannot be compared (extension {extension_commit or UNKNOWN!r}, "
+            f"server {own.commit!r})"
+        )
+    elif extension_commit != own.commit:
+        problems.append(f"extension commit {extension_commit!r}, server commit {own.commit!r}")
+    return problems
 
 
 class _ConnectionLost(Exception):
@@ -230,6 +249,12 @@ class BridgeClient:
                 f"this client speaks {PROTOCOL_VERSION}",
             )
         self.server_info = dict(result)
+        self._warn_on_mismatch(self.server_info)
+
+    def _warn_on_mismatch(self, hello: Mapping[str, Any]) -> None:
+        """Log a WARNING when the extension and this server are not the same build."""
+        for problem in version_mismatches(hello):
+            LOGGER.warning("extension/server mismatch: %s", problem)
 
     async def _exchange(
         self, method: str, params: dict[str, Any], *, idempotent: bool, timeout_s: float

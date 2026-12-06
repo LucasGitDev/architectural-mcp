@@ -8,6 +8,7 @@
 # UNVERIFIED (Windows validation pack): menu placement under Extensions, auto-start on load,
 # console output through puts, bridge.json under %LOCALAPPDATA%\ArchitecturalMCP.
 require_relative 'version'
+require_relative 'build_info'
 require_relative 'errors'
 require_relative 'protocol'
 require_relative 'config'
@@ -61,7 +62,8 @@ module ArchitecturalMcp
 
   def self.bridge_status
     state = @bridge&.running? ? "running on 127.0.0.1:#{@bridge.port}" : 'stopped'
-    log(:info, "version #{VERSION}, bridge #{state}")
+    info = BuildInfo.load
+    log(:info, "version #{VERSION}, commit #{info.commit}#{' (dirty)' if info.dirty}, bridge #{state}")
   end
 
   def self.add_menu

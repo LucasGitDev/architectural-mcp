@@ -72,7 +72,7 @@ Request:
 Success response:
 
 ```json
-{"id": "h-1", "result": {"protocol_version": 1, "extension_version": "0.1.0", "sketchup_version": "25.0.x", "ruby_version": "3.2.x", "methods": ["sketchup.list_scenes", "..."], "eval_ruby_enabled": false}}
+{"id": "h-1", "result": {"protocol_version": 1, "extension_version": "0.1.0", "extension_commit": "abc1234", "sketchup_version": "25.0.x", "ruby_version": "3.2.x", "methods": ["sketchup.list_scenes", "..."], "eval_ruby_enabled": false}}
 ```
 
 Rules:
@@ -85,6 +85,9 @@ Rules:
   current Windows user can read that file.
 - OPEN: how to restrict the file to the current user on Windows. The default ACL of
   `%LOCALAPPDATA%` is per-user. Whether an explicit ACL is needed is checked in TASK-21.
+- `extension_commit` is the git commit the extension was built from, or `"unknown"` when the
+  build has no `build_info.json`. It is an additive field (section 10). The Python server logs a
+  warning when the version or commit differs from its own.
 - `methods` lists what the extension serves. The Python server registers MCP tools only for
   methods that appear in it.
 
