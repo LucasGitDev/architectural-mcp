@@ -19,7 +19,8 @@ to produce architectural documentation.
 - `docs/` (planned): `docs/research/` for research notes, `docs/development.md` for the developer guide.
 - `.devcontainer/` (planned): Docker devcontainer definition.
 - `src/` (planned): Python MCP server source.
-- Ruby extension directory: to be decided by an ADR (planned).
+- `extension/`: SketchUp extension (`.rbz` root): loader `architectural_mcp.rb` and the
+  `architectural_mcp/` folder. See `docs/development.md`.
 
 Items marked "planned" may not exist yet. Check before assuming they do.
 

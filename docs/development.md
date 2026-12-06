@@ -100,6 +100,46 @@ The Python package lives in `src/architectural_mcp/` and is managed with `uv` (`
 
 The server has been exercised only inside the Linux devcontainer. Behaviour on Windows 11 is not tested.
 
+## SketchUp extension layout
+
+The SketchUp extension lives in `extension/`, which is the root of the `.rbz` package. Its contents
+are exactly the package contents:
+
+- `extension/architectural_mcp.rb`: the loader. It requires `sketchup` and `extensions`, registers
+  a `SketchupExtension` named `Architectural MCP` that points at `architectural_mcp/main`, and runs
+  once (guarded by `file_loaded?`).
+- `extension/architectural_mcp/`: the extension code, in the `ArchitecturalMcp` namespace.
+  `main.rb` requires the other files. The rest are `version.rb`, `errors.rb`, `protocol.rb`,
+  `config.rb`, `method_registry.rb`, `handshake.rb`, `session.rb`, `dispatcher.rb` and
+  `model_operation.rb`.
+
+The `ruby/` placeholder directory was removed in favour of `extension/`.
+
+### What is pure Ruby and tested here
+
+The following files use only the standard library and never call the SketchUp API directly, so
+`make test-ruby` covers them. Their tests live in `tests/ruby/` and use the fake SketchUp API in
+`tests/ruby/support/sketchup_stub.rb`:
+
+- framing: `LineBuffer` and request decoding (`protocol.rb`);
+- the error codes and `BridgeError` (`errors.rb`);
+- configuration (`config.rb`), with invalid files falling back to defaults with eval disabled;
+- the method registry and the namespace and flag rules (`method_registry.rb`);
+- the `bridge.hello` handshake (`handshake.rb`) and per-connection state (`session.rb`);
+- dispatch, the undo operation wrapper, and the confirm, overwrite and deadline checks
+  (`dispatcher.rb`, `model_operation.rb`).
+
+`architectural_mcp.rb` and `main.rb` are not loaded by the tests, because they need the real
+`sketchup` library or add nothing testable.
+
+### Not implemented yet
+
+- The socket bridge (`TCPServer`), the timer that polls it and the `bridge.json` runtime file are
+  TASK-21. They wait for the TASK-8 runtime experiments. Until then `main.rb` starts nothing.
+- Starting the bridge automatically on load or from a menu item is also decided in TASK-21.
+- `eval.ruby` is refused with `eval_disabled` while it is disabled. Its implementation (the
+  confirmation modal and the evaluation) is a later task.
+
 ## Tests and linting
 
 Run everything from the repository root, inside the container:
