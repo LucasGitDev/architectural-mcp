@@ -50,6 +50,27 @@ RUN set -eux; \
 ARG BACKLOG_VERSION=1.50.1
 RUN npm install -g "backlog.md@${BACKLOG_VERSION}" && npm cache clean --force
 
+# PowerShell (official tarball, SHA-256 verified; the upstream hash file is UTF-16). Used only to syntax-check the Windows
+# PowerShell scripts under scripts/windows/; they cannot be executed meaningfully on Linux.
+ARG POWERSHELL_VERSION=7.7.0
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends libicu72; \
+    rm -rf /var/lib/apt/lists/*; \
+    arch="$(dpkg --print-architecture)"; \
+    case "$arch" in amd64) ps_arch=x64 ;; arm64) ps_arch=arm64 ;; *) echo "unsupported arch: $arch" >&2; exit 1 ;; esac; \
+    base="https://github.com/PowerShell/PowerShell/releases/download/v${POWERSHELL_VERSION}"; \
+    file="powershell-${POWERSHELL_VERSION}-linux-${ps_arch}.tar.gz"; \
+    curl -fsSLO "${base}/${file}"; \
+    curl -fsSLO "${base}/hashes.sha256"; \
+    iconv -f UTF-16 -t UTF-8 hashes.sha256 | tr -d '\r' | grep " \*${file}\$" | sed 's/ \*/  /' | sha256sum -c -; \
+    mkdir -p /opt/microsoft/powershell/7; \
+    tar -xzf "${file}" -C /opt/microsoft/powershell/7 --no-same-owner; \
+    chmod +x /opt/microsoft/powershell/7/pwsh; \
+    ln -sf /opt/microsoft/powershell/7/pwsh /usr/local/bin/pwsh; \
+    rm -f "${file}" hashes.sha256; \
+    pwsh -NoLogo -NoProfile -Command '$PSVersionTable.PSVersion.ToString()'
+
 # Debian's /etc/profile (used by login shells such as `bash -l`) resets PATH, dropping the
 # ENV PATH entries above. Symlink the tools into /usr/local/bin, which survives that reset.
 RUN for tool in python pip uv pytest ruff; do ln -sf "/opt/venv/bin/${tool}" "/usr/local/bin/${tool}"; done \

@@ -242,3 +242,18 @@ To expose another skill, add one more bind mount with the same pattern (source =
 ### Upstream reference (read-only)
 
 The upstream `../sketchup-mcp` is mounted read-only at `/workspaces/sketchup-mcp`, so from the workspace (`/workspaces/architectural-mcp`) the relative path `../sketchup-mcp` resolves as on the host. The mount is read-only: nothing in the container can modify upstream. The host path (`<repo>/../sketchup-mcp`) must exist, otherwise the container fails to start. Git may refuse read-only operations on it for ownership reasons; read files directly, or use `git -c safe.directory=/workspaces/sketchup-mcp -C ../sketchup-mcp log` for history.
+
+## PowerShell (syntax check only)
+
+The image ships PowerShell (`pwsh` 7.7.0, pinned by `POWERSHELL_VERSION`) so the Windows scripts under `scripts/windows/` can be syntax-checked on Linux. It does not run them meaningfully: they target Windows and SketchUp. Real validation happens on Windows.
+
+```bash
+pwsh -NoLogo -NoProfile -Command '
+$bad = 0
+Get-ChildItem scripts/windows -Filter *.ps1 | ForEach-Object {
+  $tokens = $null; $errs = $null
+  [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errs)
+  if ($errs.Count) { $bad++; $errs | ForEach-Object { "$($_.Extent.File):$($_.Extent.StartLineNumber): $($_.Message)" } } else { "OK $($_.Name)" }
+}
+exit $bad'
+```
