@@ -39,7 +39,7 @@ Inside the shell, run the Python and Ruby tooling directly, for example `pytest`
 
 ## What the container covers
 
-- Python development and testing for the MCP server (Python 3.11, `uv`, `pytest`).
+- Python development and testing for the MCP server (Python 3.11, `uv`, `pytest`, `ruff`).
 - Ruby syntax checks, linting, and unit tests for pure-Ruby logic, with the SketchUp API stubbed (Ruby 3.2.x, Bundler, RuboCop).
 
 ## What the container does NOT cover
@@ -66,6 +66,40 @@ Other tools in the image: `git`, `curl`, `build-essential`. The `vscode` user (u
 
 `uv`, `pytest`, `ruff`, `pip`, and `python` live in a virtualenv at `/opt/venv` and are symlinked into `/usr/local/bin`. This keeps them on PATH for login shells, which reset PATH on Debian.
 
+## Running the MCP server locally
+
+The Python package lives in `src/architectural_mcp/` and is managed with `uv` (`pyproject.toml`, `uv.lock`). Dependencies go into the project `.venv`; nothing is installed globally.
+
+1. Install the locked dependencies (run from the repository root):
+
+   ```sh
+   uv sync
+   ```
+
+2. Start the server:
+
+   ```sh
+   uv run architectural-mcp
+   ```
+
+   The server speaks MCP (JSON-RPC over newline-delimited JSON) on stdin and stdout, so it prints nothing and waits for a client. Stop it with Ctrl+C or by closing stdin. Logs go to **stderr** only, so stdout stays clean for the protocol. The same entry point is available as `uv run python -m architectural_mcp`.
+
+   To check that it starts and exits when stdin closes:
+
+   ```sh
+   uv run architectural-mcp < /dev/null
+   ```
+
+3. Register the server in Claude Code for local testing. This is an **example**: replace `<repo>` with the absolute path of your clone.
+
+   ```sh
+   claude mcp add --transport stdio architectural-mcp -- uv run --directory <repo> architectural-mcp
+   ```
+
+   The form follows the official `claude mcp add` syntax (see `docs/research/mcp-sdk-choice.md`, section 6.1). The current server exposes one read-only tool, `server_info`, which returns the server name, version and protocol label. It is a smoke test for the client-to-server connection.
+
+The server has been exercised only inside the Linux devcontainer. Behaviour on Windows 11 is not tested.
+
 ## Tests and linting
 
 Run everything from the repository root, inside the container:
@@ -75,22 +109,18 @@ Run everything from the repository root, inside the container:
 
 Sub-targets:
 
-- `make test-python`: `pytest tests/python`.
+- `make test-python`: `uv run pytest tests/python`.
 - `make test-ruby`: runs every `tests/ruby/**/*_test.rb` file in one Ruby process (minitest).
-- `make lint-python`: `ruff check .` and `ruff format --check .`.
+- `make lint-python`: `ruff check .` and `ruff format --check .`, run through `uv run ruff` (ruff is a dev dependency pinned to 0.17.6 in `pyproject.toml`). Override the binary with `RUFF=...` if needed, for example `make lint RUFF=ruff`.
 - `make lint-ruby`: `rubocop`.
 
 Configuration files:
 
 - `ruff.toml`: ruff settings (target Python 3.11, line length 100, rule sets E, F, I, B, UP). `backlog/` and Markdown files are excluded, so ruff does not reformat code snippets embedded in docs.
 - `.rubocop.yml`: RuboCop settings (target Ruby 3.2). `backlog/` and `vendor/` are excluded.
-- `Makefile`: the `make` targets above. The ruff binary is set by `RUFF ?= ruff`.
+- `Makefile`: the `make` targets above. The ruff command is set by `RUFF ?= uv run ruff`.
 
-ruff 0.17.6 is pinned in the Dockerfile. Until the container is rebuilt, the image may not have it yet. In that case run the linter through uv:
-
-```sh
-make lint RUFF="uv tool run ruff@0.17.6"
-```
+ruff is pinned in the `dev` dependency group of `pyproject.toml`, so `make lint` works after `uv sync` without rebuilding the container.
 
 ## Ruby version
 

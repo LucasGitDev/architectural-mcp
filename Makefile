@@ -1,11 +1,11 @@
 .PHONY: test lint test-python test-ruby lint-python lint-ruby
 
-RUFF ?= ruff
+RUFF ?= uv run ruff
 
 test: test-python test-ruby
 
 test-python:
-	pytest tests/python
+	uv run pytest tests/python
 
 test-ruby:
 	ruby -e 'Dir.glob("tests/ruby/**/*_test.rb").sort.each { |f| require File.expand_path(f) }'
