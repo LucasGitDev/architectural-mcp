@@ -38,6 +38,69 @@ module Sketchup
     alias length size
   end
 
+  # Stand-in for Sketchup::Pages: iterates pages in order and reports the selected one.
+  class FakePages < FakeCollection
+    attr_accessor :selected_page
+
+    def initialize(pages = [], selected_page: nil)
+      super(pages.size)
+      @pages = pages
+      @selected_page = selected_page
+    end
+
+    def each(&)
+      @pages.each(&)
+    end
+  end
+
+  # Stand-in for Geom::Vector3d: x, y, z numbers and a non-mutating normalize.
+  FakeVector = Struct.new(:x, :y, :z) do
+    def normalize
+      length = Math.sqrt((x * x) + (y * y) + (z * z))
+      FakeVector.new(x / length, y / length, z / length)
+    end
+  end
+
+  # Stand-in for Sketchup::Camera. Only the reads the list scenes handler performs.
+  class FakeCamera
+    attr_accessor :eye, :target, :direction, :perspective
+
+    def initialize(eye:, target:, direction:, perspective: false)
+      @eye = eye
+      @target = target
+      @direction = direction
+      @perspective = perspective
+    end
+
+    def perspective?
+      @perspective
+    end
+  end
+
+  # Stand-in for Sketchup::Page. Section planes are given as an array (empty = none active).
+  class FakePage
+    attr_accessor :name, :description, :camera, :layers, :active_section_planes
+    attr_writer :use_camera, :use_section_planes
+
+    def initialize(name:, camera:, description: '', use_camera: true, use_section_planes: false)
+      @name = name
+      @description = description
+      @camera = camera
+      @use_camera = use_camera
+      @use_section_planes = use_section_planes
+      @layers = nil
+      @active_section_planes = []
+    end
+
+    def use_camera?
+      @use_camera
+    end
+
+    def use_section_planes?
+      @use_section_planes
+    end
+  end
+
   # Records the undo-step lifecycle so tests can assert on it, and holds the model fields the
   # model info handler reads.
   class FakeModel
@@ -51,7 +114,7 @@ module Sketchup
       @modified = false
       @bounds = Geom::BoundingBox.new
       @entities = FakeCollection.new(0)
-      @pages = FakeCollection.new(0)
+      @pages = FakePages.new
       @layers = FakeCollection.new(0)
       @options = { 'UnitsOptions' => { 'LengthUnit' => 4, 'LengthPrecision' => 3 } }
     end

@@ -82,6 +82,7 @@ def test_stdio_session_emits_only_jsonrpc_and_exits_on_eof() -> None:
         assert [t["name"] for t in listed["result"]["tools"]] == [
             "server_info",
             "sketchup_get_model_info",
+            "sketchup_list_scenes",
         ]
 
         _send(

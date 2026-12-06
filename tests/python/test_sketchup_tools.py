@@ -6,7 +6,7 @@ from typing import Any
 from mcp import Client
 
 from architectural_mcp.errors import BridgeError, ErrorCode
-from architectural_mcp.modules.sketchup import MODEL_INFO_DESCRIPTION
+from architectural_mcp.modules.sketchup import LIST_SCENES_DESCRIPTION, MODEL_INFO_DESCRIPTION
 from architectural_mcp.server import create_server
 
 MODEL_INFO: dict[str, Any] = {
@@ -127,3 +127,123 @@ def test_description_documents_fields_and_asks_to_save() -> None:
     ):
         assert f"`{field}`" in MODEL_INFO_DESCRIPTION
     assert "ask the user to save" in MODEL_INFO_DESCRIPTION
+
+
+# --- sketchup_list_scenes ---------------------------------------------------------------------
+
+LIST_SCENES: dict[str, Any] = {
+    "scenes": [
+        {
+            "index": 1,
+            "name": "Plan",
+            "description": "Ground floor",
+            "stores_camera": True,
+            "perspective": False,
+            "camera": {
+                "eye": {"x": 5.0, "y": 4.0, "z": 20.0},
+                "target": {"x": 5.0, "y": 4.0, "z": 0.0},
+                "direction": {"x": 0.0, "y": 0.0, "z": -1.0},
+            },
+            "section_planes_saved": False,
+            "section_active": False,
+            "hidden_tags": ["Furniture"],
+            "kind": "plan",
+        },
+        {
+            "index": 2,
+            "name": "Perspective",
+            "description": "",
+            "stores_camera": True,
+            "perspective": True,
+            "camera": {
+                "eye": {"x": 1.0, "y": -10.0, "z": 2.0},
+                "target": {"x": 5.0, "y": 4.0, "z": 1.0},
+                "direction": {"x": 0.0, "y": 0.894427, "z": -0.447214},
+            },
+            "section_planes_saved": False,
+            "section_active": False,
+            "hidden_tags": [],
+            "kind": "other",
+        },
+    ],
+    "selected_index": 1,
+}
+
+
+def _list_scenes_call(bridge: FakeBridge):
+    return _call(create_server(bridge=bridge), "sketchup_list_scenes")
+
+
+def test_list_scenes_returns_the_bridge_result_unchanged() -> None:
+    result = _list_scenes_call(FakeBridge(result=LIST_SCENES))
+    assert result.is_error is False
+    assert result.structured_content == LIST_SCENES
+
+
+def test_list_scenes_calls_the_bridge_as_an_idempotent_request() -> None:
+    bridge = FakeBridge(result=LIST_SCENES)
+    _list_scenes_call(bridge)
+    assert bridge.calls == [("sketchup.list_scenes", {}, True, None)]
+
+
+def test_list_scenes_empty_model_returns_no_scenes() -> None:
+    empty = {"scenes": [], "selected_index": None}
+    result = _list_scenes_call(FakeBridge(result=empty))
+    assert result.is_error is False
+    assert result.structured_content == {"scenes": [], "selected_index": None}
+
+
+def test_list_scenes_bridge_error_maps_to_is_error() -> None:
+    bridge = FakeBridge(error=BridgeError(ErrorCode.OPERATION_FAILED, "failed", {"exception": "X"}))
+    result = _list_scenes_call(bridge)
+    assert result.is_error is True
+    assert result.structured_content["error"]["code"] == "operation_failed"
+
+
+def test_list_scenes_without_a_bridge_is_refused_as_bridge_unavailable() -> None:
+    result = _call(create_server(), "sketchup_list_scenes")
+    assert result.is_error is True
+    assert result.structured_content["error"]["code"] == "bridge_unavailable"
+
+
+def test_list_scenes_is_annotated_read_only_and_idempotent() -> None:
+    tools = {tool.name: tool for tool in _tools(create_server())}
+    annotations = tools["sketchup_list_scenes"].annotations
+    assert annotations.read_only_hint is True
+    assert annotations.idempotent_hint is True
+    assert annotations.destructive_hint is False
+
+
+def test_list_scenes_description_documents_fields() -> None:
+    for field in (
+        "scenes",
+        "selected_index",
+        "index",
+        "name",
+        "description",
+        "stores_camera",
+        "perspective",
+        "camera",
+        "eye",
+        "target",
+        "direction",
+        "section_planes_saved",
+        "section_active",
+        "hidden_tags",
+        "kind",
+    ):
+        assert f"`{field}`" in LIST_SCENES_DESCRIPTION
+
+
+def test_list_scenes_description_documents_index_base_and_layout_match() -> None:
+    assert "1-based" in LIST_SCENES_DESCRIPTION
+    assert "Last saved SketchUp View" in LIST_SCENES_DESCRIPTION
+    assert "current_scene=" in LIST_SCENES_DESCRIPTION
+
+
+def test_list_scenes_description_documents_classification_rules() -> None:
+    assert "z <= -0.99" in LIST_SCENES_DESCRIPTION
+    assert "|direction z| <= 0.01" in LIST_SCENES_DESCRIPTION
+    assert "'section'" in LIST_SCENES_DESCRIPTION
+    assert "heuristic" in LIST_SCENES_DESCRIPTION
+    assert "confirm the kind with the user" in LIST_SCENES_DESCRIPTION
