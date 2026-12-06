@@ -12,9 +12,15 @@ See [docs/development.md](docs/development.md) for the devcontainer setup and ho
 
 ## Credits
 
-This project is derived from and inspired by the upstream project [sketchup-mcp](https://github.com/mhyrr/sketchup-mcp), which is used as reference only.
+This project is inspired by the upstream project [sketchup-mcp](https://github.com/mhyrr/sketchup-mcp), which is used as a design reference only. No upstream code is copied: see [ADR 0001](docs/adr/0001-upstream-reuse.md).
 
-Upstream declares MIT in metadata but ships no LICENSE file; reuse of upstream code is pending a decision (see docs/research/upstream-audit.md).
+## Scope and decisions
+
+MVP scope, supported platforms and clients, and the safety policy are recorded in [ADR 0002](docs/adr/0002-mvp-scope-and-safety.md).
+
+## License
+
+[MIT](LICENSE).
 
 ## For AI agents
 
