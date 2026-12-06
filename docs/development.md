@@ -92,17 +92,16 @@ Why not reuse the host login: on macOS the host credential lives in the Keychain
 
 - Survives container rebuilds, so you log in once.
 - Isolated from the host: the host `~/.claude` (global `CLAUDE.md`, hooks, plugins, history, `settings.json`) is **not** mounted.
-- Trade-off: the container does not see your host hooks or plugins. Only skills are exposed (see below). Host `settings.json` also wires macOS-only hooks and host binaries (for example `rtk`, a macOS arm64 binary) that cannot run in this Linux image.
+- Trade-off: the container does not see your host hooks or plugins. Only the caveman skill is exposed (see below). Host `settings.json` also wires macOS-only hooks and host binaries (for example `rtk`, a macOS arm64 binary) that cannot run in this Linux image.
 - To reset: `docker volume rm architectural-mcp-claude-config` (this logs you out).
 - Mounting the host `~/.claude` read-write is not allowed without explicit approval from the human owner.
 
-### Host skills (read-only)
+### Host skill: caveman (read-only)
 
-Claude Code reads skills only from `~/.claude/skills`, but some host skills (for example `caveman`) live in `~/.agents/skills`. Two read-only bind mounts bring both host directories in, and `.devcontainer/link-host-skills.sh` (run by `postStartCommand`) builds a symlink farm in the container's `~/.claude/skills`:
+Only the `caveman` skill is exposed from the host, through one read-only bind mount:
 
-- `~/.claude/skills` -> `/host-skills/claude`
-- `~/.agents/skills` -> `/host-skills/agents`
+- `~/.agents/skills/caveman` -> `/home/vscode/.claude/skills/caveman`
 
-Real directories from `~/.claude/skills` win on name conflicts; `~/.agents/skills` fills the rest. The script only removes stale symlinks in `~/.claude/skills` and never touches real directories. Restart the container (or run the script) after adding a host skill.
+Nothing else from the host `~/.claude` or `~/.agents` is visible in the container. The host path must exist, otherwise the container fails to start. Only the skill loads: the host plugin hooks that auto-activate caveman mode do not run here, so invoke it with `/caveman`. The mount is read-only, so nothing in the container can modify the host skill.
 
-Limits: skills whose symlinks point to absolute host paths (`specify.*` -> `/Users/.../specify/skills`) are dangling inside the container and are skipped. Skills that need macOS-only or host-only tools will not work. Both host directories must exist, otherwise the container fails to start. The mounts are read-only, so nothing in the container can modify host skills.
+To expose another skill, add one more bind mount in `.devcontainer/devcontainer.json` with the same pattern (source = the skill directory, target under `/home/vscode/.claude/skills/`).

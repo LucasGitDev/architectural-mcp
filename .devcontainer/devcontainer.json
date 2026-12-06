@@ -17,8 +17,6 @@
   },
   "mounts": [
     "source=architectural-mcp-claude-config,target=/home/vscode/.claude,type=volume",
-    "source=${localEnv:HOME}/.claude/skills,target=/host-skills/claude,type=bind,readonly",
-    "source=${localEnv:HOME}/.agents/skills,target=/host-skills/agents,type=bind,readonly"
-  ],
-  "postStartCommand": "bash .devcontainer/link-host-skills.sh"
+    "source=${localEnv:HOME}/.agents/skills/caveman,target=/home/vscode/.claude/skills/caveman,type=bind,readonly"
+  ]
 }
