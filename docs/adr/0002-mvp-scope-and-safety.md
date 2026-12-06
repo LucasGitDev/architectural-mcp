@@ -113,6 +113,21 @@ Out of MVP scope, planned for later:
 - Results go to the result document named by TASK-8 and to the task notes. Decisions that
   depend on the results go to ADR 0003.
 
+### 7a. Amendment (2026-12-06): batched Windows validation
+
+The project owner runs Windows 11 checks only when a large validation pack is ready, so that
+each session on Windows is worth it. This replaces the ordering rule in section 7:
+
+- Implementation, including the Ruby side of the bridge, proceeds from the official SketchUp
+  and LayOut Ruby API docs. It does not wait for TASK-8.
+- Every behaviour that only a run in SketchUp or LayOut can confirm is marked **UNVERIFIED**
+  in code comments and docs, and is added to the pending validation pack. The pack includes
+  the TASK-8 experiments.
+- The upstream repository is not consulted again for verification (ADR 0001).
+- Windows install, uninstall and reset steps must leave no files from a previous test version
+  behind, because the owner reinstalls between iterations.
+- ADR 0003 records the decisions that change after the pack is run.
+
 ## Consequences
 
 - The M3 and M4 tool sets follow the MVP deliverable: scene listing and selection on the
