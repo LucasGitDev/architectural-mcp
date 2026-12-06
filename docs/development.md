@@ -115,6 +115,35 @@ are exactly the package contents:
 
 The `ruby/` placeholder directory was removed in favour of `extension/`.
 
+### Building the .rbz
+
+Run `make rbz` from the repository root, inside the container. It deletes any previous
+`build/architectural_mcp-*.rbz` and runs `scripts/build_rbz.py`, which zips the contents of
+`extension/` with paths relative to that directory. The loader `architectural_mcp.rb` and the
+`architectural_mcp/` folder therefore sit at the root of the archive. The script prints the output
+path and the entry list.
+
+- Output: `build/architectural_mcp-<version>.rbz`, where `<version>` is the `VERSION` in
+  `extension/architectural_mcp/version.rb`. The `build/` directory and `*.rbz` files are git-ignored.
+- The build is reproducible: entries are sorted and carry a fixed timestamp, so two builds of the
+  same sources are byte-identical.
+- Caches and junk are left out: `__pycache__`, `*.pyc`, `.DS_Store`, `Thumbs.db`, `*.tmp` and
+  dotfiles.
+- `scripts/build_rbz.py --output-dir <dir>` writes to another directory. Without `--force` the
+  script refuses to overwrite an existing file. `make rbz` does not pass `--force`; it removes the
+  old package first.
+
+Manual install in SketchUp 2025 (UNVERIFIED: the exact menu labels below are not yet confirmed on
+Windows 11; they will be confirmed in the Windows validation pack):
+
+1. Open SketchUp 2025.
+2. Choose Extensions > Extension Manager.
+3. Click Install Extension, select `build/architectural_mcp-<version>.rbz`, and confirm.
+4. Restart SketchUp if it asks you to.
+
+The scripted dev install and the clean reset are described in `docs/windows-testing.md`, which
+TASK-29 will add.
+
 ### What is pure Ruby and tested here
 
 The following files use only the standard library and never call the SketchUp API directly, so
