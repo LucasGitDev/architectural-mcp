@@ -13,6 +13,7 @@ require_relative 'errors'
 require_relative 'protocol'
 require_relative 'config'
 require_relative 'method_registry'
+require_relative 'handlers'
 require_relative 'dispatcher'
 require_relative 'runtime_file'
 require_relative 'bridge_server'
@@ -24,7 +25,7 @@ module ArchitecturalMcp
 
   # Tool handlers register here (sketchup.*, layout.*, eval.* in later tasks).
   def self.registry
-    @registry ||= MethodRegistry.new
+    @registry ||= MethodRegistry.new.tap { |registry| Handlers.register_all(registry) }
   end
 
   def self.log(level, message)
