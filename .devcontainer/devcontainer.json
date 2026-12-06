@@ -14,5 +14,8 @@
         "ms-python.vscode-pylance"
       ]
     }
-  }
+  },
+  "mounts": [
+    "source=architectural-mcp-claude-config,target=/home/vscode/.claude,type=volume"
+  ]
 }

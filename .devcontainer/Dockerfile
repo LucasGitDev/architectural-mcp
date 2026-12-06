@@ -31,6 +31,25 @@ ENV PATH="/opt/venv/bin:${PATH}"
 RUN gem install --no-document bundler rubocop \
     && gem cleanup
 
+# Node.js (official tarball, SHA-256 verified). Needed by the `backlog.md` npm package.
+# Pinned to the 22.x line used on the host when this was written.
+ARG NODE_VERSION=22.23.5
+RUN set -eux; \
+    arch="$(dpkg --print-architecture)"; \
+    case "$arch" in amd64) node_arch=x64 ;; arm64) node_arch=arm64 ;; *) echo "unsupported arch: $arch" >&2; exit 1 ;; esac; \
+    base="https://nodejs.org/dist/v${NODE_VERSION}"; \
+    file="node-v${NODE_VERSION}-linux-${node_arch}.tar.xz"; \
+    curl -fsSLO "${base}/${file}"; \
+    curl -fsSLO "${base}/SHASUMS256.txt"; \
+    grep " ${file}\$" SHASUMS256.txt | sha256sum -c -; \
+    tar -xJf "${file}" -C /usr/local --strip-components=1 --no-same-owner; \
+    rm -f "${file}" SHASUMS256.txt; \
+    node --version; npm --version
+
+# Backlog.md CLI, pinned to the version used on the host when this was written.
+ARG BACKLOG_VERSION=1.50.1
+RUN npm install -g "backlog.md@${BACKLOG_VERSION}" && npm cache clean --force
+
 # Debian's /etc/profile (used by login shells such as `bash -l`) resets PATH, dropping the
 # ENV PATH entries above. Symlink the tools into /usr/local/bin, which survives that reset.
 RUN for tool in python pip uv pytest; do ln -sf "/opt/venv/bin/${tool}" "/usr/local/bin/${tool}"; done \
@@ -44,3 +63,12 @@ RUN groupadd --gid 1000 vscode \
 
 WORKDIR /workspaces/architectural-mcp
 USER vscode
+
+# Claude Code, official native installer, run as the non-root user and pinned.
+# No credentials are baked in: authenticate interactively inside the container.
+# ~/.claude is created here so the named volume mounted by devcontainer.json inherits
+# vscode ownership.
+ARG CLAUDE_CODE_VERSION=2.1.337
+RUN mkdir -p /home/vscode/.claude \
+    && curl -fsSL https://claude.ai/install.sh | bash -s "${CLAUDE_CODE_VERSION}"
+ENV PATH="/home/vscode/.local/bin:${PATH}"

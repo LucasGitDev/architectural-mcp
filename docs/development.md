@@ -75,3 +75,23 @@ This is stated by the project owner. It has not yet been verified against offici
 
 - Nothing is installed on the host. All builds, tests, and linters run inside the container.
 - Do not install the devcontainer CLI or any language toolchain on the host to work around a container problem. Fix the Dockerfile instead.
+
+## Claude Code and Backlog.md inside the container
+
+The image ships `claude` (Claude Code, native installer, pinned by `CLAUDE_CODE_VERSION`) and `backlog` (`backlog.md` npm package, pinned by `BACKLOG_VERSION`), plus Node.js (pinned by `NODE_VERSION`, SHA-256 verified). Versions are build arguments in `.devcontainer/Dockerfile`.
+
+### Authentication
+
+No credentials are baked into the image or stored in the repository. Authenticate interactively the first time you run `claude` inside the container (`claude` then follow the login prompt, or `claude auth login`). The credential is stored in `/home/vscode/.claude`.
+
+Why not reuse the host login: on macOS the host credential lives in the Keychain, not in `~/.claude`, so mounting the host directory would not carry it anyway.
+
+### `~/.claude` strategy: named Docker volume
+
+`devcontainer.json` mounts the named volume `architectural-mcp-claude-config` at `/home/vscode/.claude`.
+
+- Survives container rebuilds, so you log in once.
+- Isolated from the host: the host `~/.claude` (global `CLAUDE.md`, hooks, plugins, history, `settings.json`) is **not** mounted.
+- Trade-off: the container does not see your host hooks, skills, or plugins. Host `settings.json` also wires macOS-only hooks and host binaries (for example `rtk`, a macOS arm64 binary) that cannot run in this Linux image.
+- To reset: `docker volume rm architectural-mcp-claude-config` (this logs you out).
+- Mounting the host `~/.claude` read-write is not allowed without explicit approval from the human owner.
