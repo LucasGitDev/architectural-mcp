@@ -1,6 +1,6 @@
 # ADR 0001: How to reuse the upstream sketchup-mcp project
 
-- Status: Proposed (awaiting human approval, TASK-9 AC #3)
+- Status: Accepted (approved by the project owner on 2026-12-06)
 - Date: 2026-12-06
 - Task: TASK-9
 - Inputs: `docs/research/upstream-audit.md` (TASK-5), `docs/research/mcp-sdk-choice.md` (TASK-7),
@@ -8,7 +8,9 @@
 
 All upstream `file:line` references below come from the upstream audit (TASK-5). The upstream
 repository (`../sketchup-mcp`) is not mounted in the current devcontainer, so they were not
-re-checked against the source for this ADR.
+re-checked against the source for this ADR. The project owner accepted the audit as a historical
+reference: no upstream code is reused, so the references justify the decision and are not a
+basis for code.
 
 ## Context
 
@@ -104,7 +106,7 @@ learned. No code is copied.
 - Con: the few upstream pieces that work (for example primitive creation, `main.rb:294-488`)
   must be rewritten. Most of them are outside this project's scope anyway.
 
-## Decision (proposed)
+## Decision
 
 **Option C**: a clean-room implementation with separate SketchUp and LayOut modules over a
 shared comms layer. Upstream stays a read-only design reference.
@@ -117,8 +119,8 @@ AGENTS.md safety principles by construction.
 ## Consequences
 
 - **No upstream code is copied** into this repository. Design ideas may be reused, and each one
-  is attributed in docs as "design reference: sketchup-mcp". If the upstream author later
-  publishes license text, selective reuse can be reconsidered in a new ADR.
+  is attributed in docs as "design reference: sketchup-mcp". The upstream author is asked for a
+  license only if a concrete need to reuse upstream code appears; any such reuse needs a new ADR.
 - **The MCP layer** uses the official `mcp` Python SDK, line 2.x, over stdio
   (mcp-sdk-choice.md section 9). The v1 fallback stays available if TASK-8 finds client
   incompatibilities.
