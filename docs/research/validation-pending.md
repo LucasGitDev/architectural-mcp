@@ -17,3 +17,7 @@ document and update the UNVERIFIED marker at the source.
 | V-008 | `AppObserver#onQuit` runs on quit and removes `bridge.json` | `main.rb` | Quit SketchUp, check the file is gone. |
 | V-009 | Anonymous block forwarding (`&`) is supported by SketchUp 2025's embedded Ruby (3.2 assumed) | `ui_timer.rb` | Covered by V-007 (the extension loads). |
 | V-010 | `pid_alive` on Windows (`OpenProcess`/`GetExitCodeProcess` via ctypes) detects a stale `bridge.json` | `src/architectural_mcp/bridge/config.py` | Kill SketchUp, start the Python server, expect `bridge_unavailable`. |
+| V-011 | `Layout` available in SketchUp's Ruby; documents created, saved and exported with LayOut closed | `docs/architecture/layout-module.md` sections 1, 7 | TASK-8 exp 1, 3, 4. |
+| V-012 | Bounds2d page units are inches; `scale = 1/N` means 1:N; export renders viewports without an explicit `render` | `layout-module.md` sections 5.3, 6, 7 | TASK-8 exp 4. |
+| V-013 | `MCP Viewport` rectangle placeholder found and removed; custom-text auto-text fields filled via `custom_text=` | `layout-module.md` sections 5.2, 5.3 | Run `layout_create_sheets` on the example template (TASK-36). |
+| V-014 | Behaviour when the output or template `.layout` is open in LayOut | `layout-module.md` section 8 | TASK-8 exp 3c. |
