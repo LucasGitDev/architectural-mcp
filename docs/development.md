@@ -125,8 +125,12 @@ path and the entry list.
 
 - Output: `build/architectural_mcp-<version>.rbz`, where `<version>` is the `VERSION` in
   `extension/architectural_mcp/version.rb`. The `build/` directory and `*.rbz` files are git-ignored.
-- The build is reproducible: entries are sorted and carry a fixed timestamp, so two builds of the
-  same sources are byte-identical.
+- The archive includes a generated `architectural_mcp/build_info.json` (`version`, `commit`,
+  `dirty`, `built_at`). It is git-ignored and never read from the source tree. `built_at` is the
+  only moving part, so the build is reproducible when you pin it: `--built-at <ISO time>` or
+  `ARCHMCP_BUILT_AT`, and `--commit <sha>` or `ARCHMCP_COMMIT` (the tests pin both). Entries are
+  sorted and carry a fixed timestamp, so two builds with the same pins and sources are
+  byte-identical.
 - Caches and junk are left out: `__pycache__`, `*.pyc`, `.DS_Store`, `Thumbs.db`, `*.tmp` and
   dotfiles.
 - `scripts/build_rbz.py --output-dir <dir>` writes to another directory. Without `--force` the
@@ -141,8 +145,8 @@ Windows 11; they will be confirmed in the Windows validation pack):
 3. Click Install Extension, select `build/architectural_mcp-<version>.rbz`, and confirm.
 4. Restart SketchUp if it asks you to.
 
-The scripted dev install and the clean reset are described in `docs/windows-testing.md`, which
-TASK-29 will add.
+The scripted dev install, the clean reset and the status check for Windows are described in
+`docs/windows-testing.md`.
 
 ### What is pure Ruby and tested here
 
