@@ -5,3 +5,16 @@ AllCops:
   Exclude:
     - "backlog/**/*"
     - "vendor/**/*"
+
+# Test files: each minitest method is one scenario (setup, action, assertion). Splitting them to
+# meet the default length limits would scatter that scenario, so the size metrics do not apply.
+# Production code under extension/ keeps the defaults.
+Metrics/MethodLength:
+  Exclude:
+    - "tests/ruby/**/*"
+Metrics/ClassLength:
+  Exclude:
+    - "tests/ruby/**/*"
+Metrics/AbcSize:
+  Exclude:
+    - "tests/ruby/**/*"
