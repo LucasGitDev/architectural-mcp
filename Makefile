@@ -1,0 +1,20 @@
+.PHONY: test lint test-python test-ruby lint-python lint-ruby
+
+RUFF ?= ruff
+
+test: test-python test-ruby
+
+test-python:
+	pytest tests/python
+
+test-ruby:
+	ruby -e 'Dir.glob("tests/ruby/**/*_test.rb").sort.each { |f| require File.expand_path(f) }'
+
+lint: lint-python lint-ruby
+
+lint-python:
+	$(RUFF) check .
+	$(RUFF) format --check .
+
+lint-ruby:
+	rubocop
