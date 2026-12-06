@@ -1,280 +1,368 @@
 # Pacote de validação 1 (Windows 11, uma sessão)
 
-> Exceção à regra de "somente inglês" do repositório: este runbook de operador está em pt-BR a
-> pedido do dono do projeto. Comandos, caminhos, nomes de ferramentas, campos JSON, códigos de erro
-> e textos impressos pelos scripts ficam em inglês, exatamente como aparecem.
+> Exceção à regra de "somente inglês" do repositório: este runbook está em pt-BR a pedido do dono do
+> projeto. Comandos, caminhos, nomes de ferramentas, campos JSON, códigos de erro e textos impressos
+> pelos scripts ficam em inglês, exatamente como aparecem.
 
-## Resumo
+**Requer `docs/windows-setup.md` concluído** (Windows 11 preparado: Git, `uv`, Claude Code, Codex, clone em `C:\archmcp-exp\repo`). O pacote não instala nada.
 
-**O que se testa.** O primeiro contato do projeto Architectural MCP com SketchUp 2025 e LayOut 2025
-reais, no Windows 11. Nada disso pode ser verificado no devcontainer, então cada item "UNVERIFIED"
-do projeto (lista em `docs/research/validation-pending.md`, V-001 a V-033) é conferido aqui, de uma vez:
+Este arquivo tem duas leituras:
 
-1. Os scripts `scripts/windows/*.ps1` (instalar, status, resetar) funcionam e são repetíveis.
-2. A extensão Ruby carrega no SketchUp, abre a ponte (bridge) local e a encerra direito.
-3. Os experimentos TASK-8 (0 a 6) respondem se a ponte por timer + TCP e a automação do LayOut
-   são viáveis (decisão da ADR 0003).
-4. O servidor MCP em Python fala com a extensão e entrega as ferramentas de leitura do SketchUp
-   para o Claude Code e para o Codex.
-5. A máquina volta ao estado limpo no final.
+- **Operadora** (quem está na frente do computador): leia só "Para a operadora" logo abaixo.
+- **Agente** (o Claude Code que roda no terminal desta máquina): leia o arquivo inteiro, começando por
+  "Briefing do agente".
 
-**Por que.** Cada erro achado aqui evita retrabalho depois: o código é corrigido no devcontainer,
-nunca no Windows. Você só executa, observa e cola os resultados.
+Legenda usada em todos os passos:
 
-**Duração estimada (UNVERIFIED):** Parte 0 10 min, A 25, B 60 a 90, C 25, D 60, E 25. Total cerca de 3,5 h.
+- `🤖 Agente (terminal)`: o agente executa no PowerShell e registra o resultado. A operadora não faz nada.
+- `👤 Você (SketchUp/LayOut)`: a operadora faz com o mouse e o teclado no SketchUp ou no LayOut. O agente lê
+  o texto para ela, em linguagem simples, e espera a confirmação dela.
 
-**Fora do escopo:** ferramentas do LayOut no MCP (ainda não existem; pacote 2). V-013 e a forma
-completa de V-028 ficam para o pacote 2.
+---
 
-## Como devolver os resultados
+## Para a operadora
 
-1. Antes de começar, copie este arquivo para fora do repositório e preencha a cópia:
+**O que é isto.** Um teste do programa "Architectural MCP", que deixa uma inteligência artificial
+consultar o SketchUp. O programa foi feito em outro computador e nunca rodou no SketchUp 2025 de verdade.
+Esta sessão serve para descobrir o que funciona e o que não funciona. Não existe resposta "errada" da sua
+parte: o seu trabalho é fazer o que for pedido e contar o que viu.
 
-   ```powershell
-   Copy-Item C:\archmcp-exp\repo\docs\research\validation-pack-1.md C:\archmcp-exp\out\validation-pack-1-preenchido.md
-   ```
+**Quanto tempo.** Cerca de 3 horas e meia, de uma vez só (UNVERIFIED). Pode haver pausas curtas.
 
-   Não edite o arquivo dentro de `C:\archmcp-exp\repo`: qualquer alteração faz o `server_info` e o
-   `status.ps1` marcarem `dirty` e invalida a comparação de versões.
-2. Preencha cada bloco `COLE AQUI` (substitua o texto `COLE AQUI`) e marque `☐ passou` ou `☐ falhou`
-   (troque o `☐` por `☒`). Preencha também os resultados dos experimentos da Parte B neste mesmo
-   arquivo: o orquestrador transfere esses valores para `docs/research/task-8-runtime-results.md`.
-3. Ao terminar (depois de E3), devolva ao orquestrador de uma destas formas:
-   - cole o arquivo preenchido inteiro no chat; ou
-   - faça commit só do arquivo preenchido em uma branch `validation/pack-1`
-     (`git switch -c validation/pack-1`, copie o arquivo para `docs/research/validation-pack-1-results.md`,
-     `git add`, `git commit`, `git push`; exige `git config user.name` e `user.email` já configurados).
-4. Anexos (se um bloco ficar grande demais, anexe o texto bruto): PDF e `.layout` gerados pelo
-   experimento 4 (`C:\archmcp-exp\out\archmcp_exp_04_mvp.pdf` e `.layout`), capturas de tela de
-   diálogos inesperados (firewall, extensão não identificada, LayOut).
-5. **Nunca cole o `token` do `bridge.json`.** Os comandos deste arquivo já omitem o token. Se algum
-   texto colado contiver o token, troque o valor por `REDACTED`.
+**O que você vai fazer** (só isto):
 
-## Índice de passos (marque conforme avança)
+- Abrir e fechar o SketchUp e o LayOut.
+- Clicar em menus, abrir arquivos de teste, selecionar paredes e mexer em painéis, sempre com o caminho
+  exato escrito pelo agente.
+- Copiar uma linha de texto que o agente mostrar e colar no "Ruby Console" (uma janelinha de texto dentro
+  do SketchUp), e depois copiar o que apareceu lá e colar na conversa com o agente.
+- Responder perguntas simples: "apareceu uma janela? o que estava escrito?", "o SketchUp travou?".
 
-- ☐ Parte 0: preparação e pré-requisitos
-- Parte A, instalação limpa:
-  ☐ A1 · ☐ A2 · ☐ A3 · ☐ A4 · ☐ A5 · ☐ A6
-- Parte B, experimentos TASK-8:
-  ☐ B0 · ☐ B1 · ☐ B2 · ☐ B3 · ☐ B4 · ☐ B5 · ☐ B6
-- Parte C, ponte de ponta a ponta:
-  ☐ C1 · ☐ C2 · ☐ C3 · ☐ C4 · ☐ C5 · ☐ C6 · ☐ C7
-- Parte D1, ferramentas de leitura no Claude Code:
-  ☐ D1.1 · ☐ D1.2 · ☐ D1.3 · ☐ D1.4 · ☐ D1.5 · ☐ D1.6 · ☐ D1.7 · ☐ D1.8 · ☐ D1.9
-- Parte D2, as mesmas ferramentas no Codex:
-  ☐ D2.1 · ☐ D2.2 · ☐ D2.3 · ☐ D2.4 · ☐ D2.5 · ☐ D2.6 · ☐ D2.7
-- Parte D3: seleção com mais de 500 entidades
-  ☐ D3
-- Parte E, reset final:
-  ☐ E1 · ☐ E2 · ☐ E3
+**O que o agente faz.** Tudo o que é digitado no terminal (a tela preta ou azul de comandos): instalar o
+programa de teste, rodar verificações, chamar o programa e anotar tudo em um arquivo de resultados. Você
+não precisa entender nada do que ele escreve no terminal.
 
-## Convenções
+**Como falar com o agente.**
 
-- Comandos de shell rodam no Windows PowerShell 5.1 (`powershell`), a partir de `C:\archmcp-exp\repo`,
-  salvo indicação contrária. Os scripts do projeto são chamados sempre como
-  `powershell -ExecutionPolicy Bypass -File scripts\windows\<nome>.ps1 [opções]`.
-- Linhas Ruby vão no Ruby Console do SketchUp: menu `Window > Ruby Console` (menu em inglês; se sua
-  instalação estiver em português, procure o equivalente).
-- Em caminhos de Ruby use barra normal (`C:/archmcp-exp/out`); em PowerShell, barra invertida.
-- Nomes de menu do SketchUp aparecem como em uma interface em inglês (`File > Open`, `Extensions > ...`).
-  Se sua instalação estiver em português, procure o equivalente.
-- No PowerShell, `%APPDATA%` e `%LOCALAPPDATA%` escrevem-se `$env:APPDATA` e `$env:LOCALAPPDATA`.
-- Pasta Plugins (UNVERIFIED, V-015): `%APPDATA%\SketchUp\SketchUp 2025\SketchUp\Plugins`.
-- Não corrija nada no Windows (ver "Se algo falhar"). Tudo marcado UNVERIFIED é uma suposição que o
-  próprio pacote testa ou que não foi possível confirmar.
-- Opções que existem: `install-dev.ps1 -RepoDir -PluginsDir -Rbz -RegisterClaude -RegisterCodex -Force`;
-  `reset-dev.ps1 -KeepConfig -KeepVenv -ExperimentsOutDir -PluginsDir -RepoDir -Force`;
-  `status.ps1 -RepoDir -PluginsDir`. Nunca use `-Force` neste pacote (invalida o teste).
+- Quando terminar uma tarefa, escreva: `feito`.
+- Quando ele perguntar o que apareceu, descreva com suas palavras, ou copie o texto da janela e cole.
+- Quando algo der errado ou parecer estranho, escreva o que viu. Não tente consertar.
+- Se não entender um passo, escreva `não entendi` e peça para ele explicar de outro jeito.
 
-## Glossário curto
+**Para começar.** Abra o Windows PowerShell (menu Iniciar, digite `PowerShell`, Enter) e digite, uma
+linha de cada vez:
 
+```powershell
+cd C:\archmcp-exp\repo
+claude
+```
+
+Quando o Claude Code abrir, escreva:
+
+> Leia o arquivo docs\research\validation-pack-1.md, siga o "Briefing do agente" e comece pela Parte 0.
+
+**Quando o agente pedir para fechar e abrir o Claude Code de novo.** Isso vai acontecer algumas vezes
+(o programa só enxerga as ferramentas novas ao abrir). Feche a janela do PowerShell, abra outra e repita o
+`cd` e o `claude` que o agente indicar. Depois escreva a frase que ele pedir, no formato
+`continue o validation-pack-1 a partir de <passo>`. O agente guarda o progresso em um arquivo, então nada
+se perde.
+
+**Pedidos de permissão.** O Claude Code vai perguntar se pode executar comandos. Responda **Yes** (apenas
+esta vez) para o que o agente disser que faz parte do teste. **Nunca escolha** "Yes, and don't ask again"
+(sim, e não perguntar mais): isso cria arquivos na pasta do projeto e invalida o teste. Se ele pedir para
+instalar algo, editar arquivos ou usar um programa chamado `backlog`, responda **No** e avise o dono do projeto.
+
+**Segurança.**
+
+- Tudo o que o teste cria fica em `C:\archmcp-exp` e nas pastas do próprio programa de teste. Os seus
+  arquivos do SketchUp e do LayOut não são tocados. Nunca abra arquivos seus durante o teste.
+- Os arquivos de teste têm nome `archmcp_exp_...`. Se o SketchUp perguntar se quer salvar alterações em
+  algum deles, só responda quando o agente mandar.
+- Existe um "token" (uma senha) guardado pelo programa. O agente nunca o mostra. **Nunca copie nem envie
+  esse token a ninguém.**
+- No fim, a máquina volta ao estado limpo (Parte 4).
+
+**No final.** O agente vai pedir que você envie o arquivo `C:\archmcp-exp\out\validation-pack-1-results.md`
+ao dono do projeto (por e-mail ou mensagem).
+
+**Antes da sessão.** O dono do projeto já preparou o computador seguindo `docs/windows-setup.md`. Se o agente disser que falta algo, ele para e você avisa o dono.
+
+**As quatro partes da sessão.** Parte 1: o agente trabalha sozinho no terminal e você só espera e aprova pedidos. Parte 2: você usa o SketchUp e o LayOut (com o agente ajudando e anotando). Parte 3: você prepara o SketchUp e o agente chama as ferramentas do programa; começa com um reinício do Claude Code. Parte 4: o agente limpa a máquina e você confere o SketchUp no fim.
+
+### Glossário curto
+
+- **Agente:** o Claude Code que roda no terminal desta máquina e conduz a sessão.
 - **Bridge (ponte):** pequeno servidor TCP que a extensão Ruby abre dentro do SketchUp, só em
   `127.0.0.1`. O servidor MCP em Python conversa com o SketchUp através dela.
 - **`bridge.json`:** arquivo em `%LOCALAPPDATA%\ArchitecturalMCP\bridge.json` que a extensão escreve ao
   iniciar a ponte e apaga ao sair. Contém `protocol_version`, `port`, `token`, `pid`, `started_at`.
-  O `token` é segredo: nunca cole.
-- **Pasta Plugins:** pasta onde o SketchUp carrega extensões (`.rb`), em
-  `%APPDATA%\SketchUp\SketchUp 2025\SketchUp\Plugins`. O script de instalação copia a extensão para lá.
-- **Cena (scene):** no SketchUp, uma "página" salva (câmera, tags visíveis, planos de corte). Aparece
-  no painel Scenes e como abas no topo da janela. A API chama de `Page`.
-- **Tag:** o que versões antigas do SketchUp chamavam de "layer" (camada). Pode ficar dentro de pastas de tags.
+  O `token` é segredo.
+- **Pasta Plugins:** pasta onde o SketchUp carrega extensões, em
+  `%APPDATA%\SketchUp\SketchUp 2025\SketchUp\Plugins` (UNVERIFIED, V-015).
+- **Ruby Console:** janela de texto do SketchUp, em `Window > Ruby Console` (se não achar, procure em
+  `Extensions > Developer`; UNVERIFIED). Você cola linhas nela e aperta Enter.
+- **Cena (scene):** uma "página" salva do SketchUp (câmera, tags visíveis, planos de corte), vista como
+  abas no topo da janela e no painel Scenes. A API chama de `Page`.
+- **Tag:** o que versões antigas chamavam de "layer" (camada). Pode ficar dentro de pastas de tags.
 - **`persistent_id`:** número inteiro que identifica uma entidade e sobrevive a salvar e reabrir o modelo.
-  É o que `sketchup_get_entity` recebe.
 - **Commit (7 caracteres):** versão do código, de `git rev-parse --short=7`. Servidor Python, extensão
   instalada e este pacote precisam mostrar o mesmo commit.
 - **UNVERIFIED = "não verificado":** suposição escrita a partir de documentação ou memória, nunca
-  executada no Windows. Seu trabalho é confirmá-la ou refutá-la com o que você observa.
-- **Orquestrador:** quem recebe este arquivo preenchido e decide as correções.
+  executada no Windows. O teste serve para confirmá-la ou refutá-la.
+- **Orquestrador / dono do projeto:** quem recebe o arquivo de resultados e decide as correções.
 
 ---
 
-## Parte 0: Preparação (antes da sessão, 10 min)
+## Briefing do agente (Windows)
 
-**Objetivo:** garantir que a máquina tem tudo o que o pacote precisa e fixar a versão sob teste.
+Você é o Claude Code rodando na máquina Windows 11 da operadora. Esta sessão valida o projeto Architectural
+MCP no SketchUp 2025 e no LayOut 2025 reais. A operadora não é desenvolvedora: ela só usa a interface
+gráfica e conversa com você. Você conduz.
 
-### Pré-requisitos
+### Seu papel
 
-O pacote não instala nada por você. Se algo faltar, instale pela fonte oficial indicada, abra um
-terminal novo (para o PATH atualizar) e confira de novo. Se não conseguir instalar, pare e avise o orquestrador.
+1. Conduza a sessão passo a passo, na ordem das Partes 0 (verificação), 1, 2, 3 e 4. Um passo de cada vez.
+2. Execute você mesmo todo passo `🤖 Agente (terminal)`, no PowerShell, a partir de `C:\archmcp-exp\repo`.
+3. Em cada passo `👤 Você (SketchUp/LayOut)`, diga à operadora exatamente o que fazer, em linguagem
+   simples, com o caminho de menu e os blocos de código para copiar e colar, e **espere a confirmação
+   ("feito")** antes de seguir. Depois faça as perguntas de observação do passo, concretas (sim/não,
+   "o que estava escrito na janela?"), e registre as respostas.
+4. Você é o cliente MCP em teste nas Partes C e D: chame você mesmo as ferramentas `architectural-mcp`
+   (nomes `mcp__architectural-mcp__<nome>`) e registre o JSON bruto.
+5. Registre tudo em `C:\archmcp-exp\out\validation-pack-1-results.md`, usando os IDs dos passos.
+6. Ao final (depois de E3), diga à operadora para enviar `validation-pack-1-results.md` ao dono do projeto.
 
-| Item | Como conferir | Se faltar |
-| --- | --- | --- |
-| Windows 11 | `[System.Environment]::OSVersion.Version` (compilação 22000 ou maior) | Sem Windows 11 o pacote não vale. |
-| SketchUp 2025 com licença ou teste ativo (inclui LayOut 2025) | Abra o SketchUp: `Help > About SketchUp` mostra 25.x. `Help > License` mostra licença ativa. A API do LayOut usada nos experimentos 3 a 5 exige LayOut (edição Pro/Studio ou período de teste). | https://www.sketchup.com/ |
-| LayOut 2025 | Abra o LayOut pelo menu Iniciar. | Vem com o SketchUp 2025 (mesma página). |
-| Git para Windows | `git --version` | https://git-scm.com/download/win |
-| `uv` | `uv --version` | https://docs.astral.sh/uv/ (comando esperado, UNVERIFIED: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 \| iex"`; leia a página antes de executar) |
-| Claude Code, com login feito | `claude --version`; depois `claude` abre sem pedir login | https://code.claude.com/docs (instalação e login) |
-| Codex CLI, com login feito | `codex --version`; depois `codex` abre sem pedir login | Página oficial do Codex CLI da OpenAI (instalação e `codex login`; UNVERIFIED o comando exato de login) |
-| Rede na primeira vez | `uv sync` (rodado por `install-dev.ps1`) baixa dependências (`mcp>=2,<3`) e, se faltar, um Python 3.11 ou maior | Conecte-se à internet; atrás de proxy, avise o orquestrador. |
-| Windows PowerShell 5.1 | `$PSVersionTable.PSVersion` (já vem com o Windows) | Já incluído. PowerShell 7 (`pwsh`) é opcional, só para o passo A5. |
-| Disco e tempo | cerca de 2 GB livres; 3,5 h sem interrupção | |
+### Regras (sem exceção)
 
-### Comandos
+- Execute só os comandos que estão neste pacote. **Não rode `backlog`**: o `CLAUDE.md` do repositório pede
+  isso, mas ignore-o nesta sessão.
+- **Nunca edite arquivos do repositório** (`C:\archmcp-exp\repo`). O resultado do pacote depende de o checkout
+  ficar limpo (`dirty` `false`). Seus arquivos de trabalho ficam só em `C:\archmcp-exp\out`.
+- **Nunca imprima, leia em voz alta nem registre o `token` do `bridge.json`.** Use sempre as linhas deste
+  arquivo, que já o omitem. Se um texto contiver o token, troque o valor por `REDACTED`.
+- **Nunca instale software.** Se faltar um pré-requisito, pare e diga à operadora para avisar o dono do projeto.
+- Não toque em arquivos fora de `C:\archmcp-exp`, dos arquivos da pasta Plugins que os scripts gerenciam e de
+  `%APPDATA%\ArchitecturalMCP` e `%LOCALAPPDATA%\ArchitecturalMCP`. Não abra nem altere arquivos pessoais da operadora.
+- Nunca use `-Force` nos scripts (invalida o teste).
+- Não corrija nada, não edite scripts, não improvise alternativas (ver "Se algo falhar").
+- Se a operadora for aprovar permissões, oriente: "Yes" só desta vez; nunca "don't ask again" (cria
+  `.claude\` no repositório e suja o checkout).
+- Operações destrutivas no SketchUp só as que o pacote manda, e só sobre os arquivos `archmcp_exp_*`.
 
-Clone para `C:\archmcp-exp\repo` para que os comandos deste arquivo funcionem sem mudança. Se o
-repositório for privado, use as suas próprias credenciais (o Git for Windows abre o login do GitHub) ou
-a forma SSH `git@github.com:LucasGitDev/architectural-mcp.git`.
+### Como conduzir um passo
 
-```powershell
-mkdir C:\archmcp-exp\out
-git clone https://github.com/LucasGitDev/architectural-mcp.git C:\archmcp-exp\repo
-cd C:\archmcp-exp\repo
-git rev-parse --short HEAD
-git log -1 --oneline
-git status --short
-git --version
-uv --version
-claude --version
-codex --version
-Get-ExecutionPolicy -List
-Get-Process SketchUp, LayOut -ErrorAction SilentlyContinue
-```
+1. Diga à operadora, em uma ou duas frases, o que vai acontecer e quem faz o quê.
+2. Se o primeiro item é `👤`, escreva o que ela deve fazer e espere "feito". Se é `🤖`, rode e depois avise.
+3. Mantenha as ações em ordem. Itens `👤` que dependem de resultado `🤖` só são pedidos depois dele.
+4. Compare com **Esperado**. Marque `passou` ou `falhou` e escreva uma frase de observação.
+5. Registre no arquivo de resultados antes de passar ao próximo passo.
 
-Se o clone já existir em `C:\archmcp-exp\repo`: `cd C:\archmcp-exp\repo; git pull` (se `git status --short`
-mostrar algo, avise: o servidor vai marcar `dirty`). Feche o SketchUp, o LayOut e qualquer sessão do
-Claude Code ou do Codex antes de seguir.
+### Arquivo de resultados
 
-Resultado esperado: os cinco comandos de versão imprimem versões; `git status --short` não imprime
-nada; `Get-Process` não imprime nada (nada aberto). Anote o commit: é o "commit sob teste" que
-será comparado em C3, A5 e E1.
+Caminho: `C:\archmcp-exp\out\validation-pack-1-results.md` (fora do repositório). Crie na verificação inicial (Parte 0) e **acrescente
+ao final** a cada passo (não reescreva o arquivo todo). Estrutura:
 
 ```text
-Commit sob teste (git rev-parse --short HEAD):
-COLE AQUI
+# Resultados do pacote de validação 1
+PROGRESSO: próximo passo = <ID>        <- linha única; atualize a cada passo concluído
+Commit sob teste: <7 caracteres> | Data/hora de início: <...>
 
-git log -1 --oneline:
-COLE AQUI
-
-Versões (git, uv, claude, codex), Get-ExecutionPolicy -List, versão do Windows e do SketchUp (Help > About):
-COLE AQUI
-```
-☐ passou ☐ falhou
+## <ID do passo> — passou | falhou | não executado
+Saída/resposta (blocos de texto, com tokens removidos):
+Respostas da operadora:
+Linha(s) de resultado para o orquestrador (quando o passo pedir):
 Observações:
+```
 
-Cobre V-022 (`uv` presente) e dá contexto para V-019 (política de execução).
+Registre a saída bruta dos comandos e dos JSONs, e o texto que a operadora colou do Ruby Console. Escreva
+as respostas dela por extenso, citando o que ela disse. Atualize `PROGRESSO` antes de pedir um reinício.
+Escreva o arquivo com o PowerShell (`Add-Content -Encoding UTF8`) ou com a sua ferramenta de escrita; ele não
+está no repositório.
 
----
+### Reinícios e retomada
 
-## Parte A: Instalação limpa (25 min)
+Este mesmo Claude Code é o cliente MCP em teste, e servidores MCP só carregam ao iniciar a sessão. Por isso
+a sessão precisa ser reiniciada nestes pontos. Antes de pedir, grave `PROGRESSO` no arquivo de resultados.
 
-**Objetivo geral:** validar os scripts `reset-dev.ps1`, `install-dev.ps1` e `status.ps1`, a carga da
-extensão no SketchUp e a primeira abertura da ponte.
+| Ponto | Quando | Onde reabrir o Claude Code | Frase que a operadora diz |
+| --- | --- | --- | --- |
+| R1 | Fim da Parte 2, início da Parte 3 (depois do registro feito no A4) | `C:\archmcp-exp\repo` | `continue o validation-pack-1 a partir da Parte 3` |
+| R2 | C7, depois de apagar o `build_info.json` | `C:\archmcp-exp\repo` | `continue o validation-pack-1 a partir de C7 passo 3` |
+| R3 | C7, para reinstalar (um servidor Python ativo trava o `.venv`) | `C:\archmcp-exp` (**não** o `repo`) | `continue o validation-pack-1 a partir de C7 passo 5` |
+| R4 | Depois da reinstalação do C7 | `C:\archmcp-exp\repo` | `continue o validation-pack-1 a partir de D1.1` |
+| R5 | Antes da Parte 4 (o reset apaga o `.venv`) | `C:\archmcp-exp` (**não** o `repo`) | `continue o validation-pack-1 a partir de E1` |
 
-Faça o A1 com SketchUp e LayOut abertos; nos demais passos da Parte A eles ficam fechados, até o A6.
+Instrução à operadora em cada ponto: "Feche esta janela do PowerShell, abra outra, digite `cd <pasta>` e
+depois `claude`, e escreva: `<frase>`". O registro do servidor é no escopo local da pasta `repo`
+(UNVERIFIED), então começar de `C:\archmcp-exp` evita carregar o servidor MCP (e travar o `.venv`).
 
-### A1. Nomes dos processos e recusa do script (V-016)
+**Ao ser reaberto com "continue o validation-pack-1 a partir de X":**
 
-**Objetivo:** confirmar que os processos se chamam `SketchUp` e `LayOut` e que o reset se recusa a rodar com eles abertos.
+1. Releia este "Briefing do agente" (`C:\archmcp-exp\repo\docs\research\validation-pack-1.md`; você começa
+   sem memória).
+2. Leia `C:\archmcp-exp\out\validation-pack-1-results.md`. A linha `PROGRESSO` e os blocos já gravados dizem
+   onde está. Se divergirem do que a operadora disse, vale o arquivo; confirme com ela.
+3. Confira se está na pasta certa pela tabela acima (ou `Get-Location`) e continue em X. Em `repo`,
+   confirme que as ferramentas `mcp__architectural-mcp__*` existem para você; em `C:\archmcp-exp` elas não
+   devem existir. Se faltarem em `repo`, registre e use "Se algo falhar".
+4. Não refaça passos já registrados, exceto se o passo mandar.
 
-1. Abra o SketchUp e o LayOut (qualquer estado, modelo vazio serve).
-2. Rode:
+### Convenções técnicas
+
+- Shell: Windows PowerShell 5.1, a partir de `C:\archmcp-exp\repo`. Se a sua ferramenta de shell for Bash,
+  chame `powershell -NoProfile -Command "..."` ou grave um `.ps1` em `C:\archmcp-exp\out` e rode com `-File`.
+- Scripts do projeto, sempre assim: `powershell -ExecutionPolicy Bypass -File scripts\windows\<nome>.ps1 [opções]`.
+  Opções que existem: `install-dev.ps1 -RepoDir -PluginsDir -Rbz -RegisterClaude -RegisterCodex -Force`;
+  `reset-dev.ps1 -KeepConfig -KeepVenv -ExperimentsOutDir -PluginsDir -RepoDir -Force`;
+  `status.ps1 -RepoDir -PluginsDir`.
+- `%APPDATA%` e `%LOCALAPPDATA%` escrevem-se `$env:APPDATA` e `$env:LOCALAPPDATA`. Em Ruby use barra normal
+  (`C:/archmcp-exp/out`); em PowerShell, barra invertida.
+- Pasta Plugins: `%APPDATA%\SketchUp\SketchUp 2025\SketchUp\Plugins` (UNVERIFIED, V-015).
+- Menus do SketchUp aparecem como na interface em inglês. Só escreva "se o SketchUp estiver em português,
+  procure ..." quando tiver certeza do equivalente.
+- Ruby Console: a operadora cola o bloco e aperta Enter. Para devolver o texto: clicar dentro do console,
+  `Ctrl+A`, `Ctrl+C`, e colar no chat (UNVERIFIED que o console aceita `Ctrl+A`/`Ctrl+C`; se não, selecionar
+  com o mouse). Peça só o que apareceu depois do comando; descarte o resto.
+- Tudo marcado UNVERIFIED é suposição que o pacote testa: registre o que for observado.
+- Prompts padrão para o Codex (D2), com `NOME` e `<ID>` substituídos:
+  - `P-LISTA`: `Liste os nomes exatos de todas as ferramentas fornecidas pelo servidor MCP architectural-mcp. Não execute nenhuma ferramenta nem comando, apenas liste os nomes.`
+  - `P-FERRAMENTA`: `Use a ferramenta NOME do servidor MCP architectural-mcp uma única vez, sem outros comandos nem edição de arquivos. Responda só com o JSON bruto do resultado ou com o erro bruto, sem resumo.`
+  - `P-ENTIDADE`: `Use a ferramenta sketchup_get_entity do servidor MCP architectural-mcp uma única vez com persistent_id = <ID>, sem outros comandos nem edição de arquivos. Responda só com o JSON bruto do resultado ou com o erro bruto, sem resumo.`
+
+### Se algo falhar
+
+- Registre o ID do passo, o texto exato do erro (e o Ruby Console ou o log do cliente, se for o caso), marque
+  `falhou` e siga para o próximo passo **independente**. Não corrija, não edite scripts, não tente alternativas
+  criativas. Nunca use `-Force`.
+- Passos que bloqueiam outros:
+  - A4 (instalar) ou A6 (a extensão não carrega) bloqueia a Parte 3 e o E1. Rode a Parte 2 (experimentos B) mesmo assim (só precisa do
+    SketchUp e do repositório) e depois o E2.
+  - A6 falhando só no firewall ou no texto do menu não bloqueia; registre.
+  - B0 (fixture) bloqueia B4, B5, B6 e a Parte 3 (use qualquer modelo salvo em C e D) (diga isso; as
+    expectativas de cenas e entidades não vão bater).
+  - C3 falhando (sem conexão, `bridge_unavailable` com o SketchUp rodando) bloqueia D1 e D2. Rode C5 e C6 se
+    possível e vá para E.
+  - B2 ou B3 falhando não bloqueia os demais.
+  - Um cliente que não inicia (Claude Code ou Codex) bloqueia só a parte dele em D.
+- Se o SketchUp parar de responder, registre quando, mate o processo (`Stop-Process -Name SketchUp -Force`) e
+  siga; rode o E2 depois dos passos restantes.
+- Rode sempre o E2 por último, mesmo depois de falhas, para deixar a máquina limpa.
+- Sem rede, o `uv sync` do A4 falha: registre e siga para a Parte 2 (que não depende do `uv`).
+
+### Mapa da sessão
+
+Os IDs dos passos (A1, B0, C3, D1.2, E1 ...) são estáveis; as Partes os agrupam por quem faz.
+
+| Parte | Passos | Quem faz | Duração (UNVERIFIED) |
+| --- | --- | --- | --- |
+| 0 | Verificação inicial | Agente | 5 min |
+| 1 | A2 a A5: reset, `-KeepConfig`, instalação, status | Agente sozinho (você espera) | 15 min |
+| 2 | A1, A6, B0 a B6, C1, C2: SketchUp, LayOut e experimentos | Você (Ruby Console, cliques); agente anota | 70 a 100 min |
+| 3 | R1, C3 a C7, D1 a D3: ponte e ferramentas MCP | Você prepara o SketchUp; agente chama as ferramentas | 80 min |
+| 4 | R5, E1 a E3: reset final | Agente; você instala o `.rbz` e confere o SketchUp | 25 min |
+
+**O que se testa.** O primeiro contato do projeto com SketchUp e LayOut reais: (1) os scripts
+`scripts/windows/*.ps1` (instalar, status, resetar) funcionam e são repetíveis; (2) a extensão Ruby carrega,
+abre a ponte local e a encerra direito; (3) os experimentos TASK-8 (0 a 6) respondem se a ponte por
+timer + TCP e a automação do LayOut são viáveis (decisão da ADR 0003); (4) o servidor MCP fala com a extensão
+e entrega as ferramentas de leitura ao Claude Code e ao Codex; (5) a máquina volta ao estado limpo. Cada item
+"UNVERIFIED" de `docs/research/validation-pending.md` (V-001 a V-033) é conferido aqui. Fora do escopo:
+ferramentas do LayOut no MCP (pacote 2; V-013 e a forma completa de V-028).
+
+## Parte 0: Verificação inicial (5 min)
+
+**Objetivo:** confirmar que `docs/windows-setup.md` foi concluído e fixar a versão sob teste. O agente **não instala nada**: se algo
+faltar, pare e diga à operadora para avisar o dono.
+
+1. `🤖 Agente (terminal)`: rode (só lê, exceto a criação da pasta `out`):
 
    ```powershell
-   Get-Process SketchUp, LayOut
-   powershell -ExecutionPolicy Bypass -File scripts\windows\reset-dev.ps1
+   New-Item -ItemType Directory -Force C:\archmcp-exp\out | Out-Null
+   cd C:\archmcp-exp\repo
+   [System.Environment]::OSVersion.Version
+   git rev-parse --short HEAD
+   git log -1 --oneline
+   git status --short
+   git --version
+   uv --version
+   claude --version
+   codex --version
+   $PSVersionTable.PSVersion
+   Get-ExecutionPolicy -List
+   Get-PSDrive C | Select-Object Free
+   Get-Process SketchUp, LayOut -ErrorAction SilentlyContinue
    ```
-3. Se `Get-Process` acusar processo não encontrado, descubra os nomes reais e cole:
-   `Get-Process | Where-Object { $_.ProcessName -match 'sketch|layout' }`.
-4. Feche o SketchUp e o LayOut.
+2. `👤 Você (SketchUp/LayOut)`: feche o SketchUp, o LayOut e o Codex, se estiverem abertos.
+3. `🤖 Agente (terminal)`: crie o arquivo de resultados com o cabeçalho (ver "Arquivo de resultados"), o commit sob teste e a data/hora, e grave o bloco `Parte 0`.
 
-**Resultado esperado:** `Get-Process` lista os dois processos. O reset imprime o cabeçalho
-(`reset-dev: removing Architectural MCP install artefacts` e `Resolved paths:`), depois para com o erro
-`SketchUp or LayOut is running: SketchUp (pid N), LayOut (pid M). Close it and run the script again.`
-e não remove nada (nenhuma linha `[REMOVE]`).
+**Esperado:** Windows com compilação 22000 ou maior; `git`, `uv`, `claude`, `codex` imprimem versões; `git status --short` não imprime nada;
+`Get-Process` não imprime nada; PowerShell 5.1; pelo menos 2 GB livres. `pwsh` é opcional (A5).
 
-```text
-COLE AQUI
-```
-☐ passou ☐ falhou
-Observações:
+**Registrar:** commit sob teste (`git rev-parse --short HEAD`, comparado em C3, A5 e E1), `git log -1 --oneline`, versões,
+`Get-ExecutionPolicy -List` (contexto de V-019). Cobre V-022 (`uv` presente).
+
+---
+
+## Parte 1: O agente executa sozinho (15 min)
+
+**Quem faz:** só o agente, no terminal. A operadora espera e aprova pedidos de permissão. SketchUp e LayOut fechados.
+
+**Objetivo geral:** validar `reset-dev.ps1`, `install-dev.ps1` e `status.ps1`. Rode A2, A3, A4 e A5, nesta ordem. Todos os passos abaixo são `🤖 Agente (terminal)`.
 
 ### A2. Reset, duas vezes (V-021, idempotência)
 
 **Objetivo:** confirmar que o reset funciona em máquina limpa e que a segunda execução não muda nada.
 
-1. Com SketchUp e LayOut fechados, rode duas vezes:
+1. `🤖 Agente (terminal)`: confirme com `Get-Process` que SketchUp e LayOut estão fechados e rode duas vezes:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\windows\reset-dev.ps1
    powershell -ExecutionPolicy Bypass -File scripts\windows\reset-dev.ps1
    ```
 
-**Resultado esperado:** cada execução imprime as seções `--- SketchUp extension files ---`,
+**Esperado:** cada execução imprime as seções `--- SketchUp extension files ---`,
 `--- Runtime and config ---`, `--- Client registrations (Claude Code, Codex) ---`,
 `--- Repository artefacts ---` e `--- Summary ---`. Cada caminho aparece como `[REMOVE]` (existia)
 ou `[SKIP  ] ... (absent)`. As linhas `removed from claude` ou `no registration removed (exit N)`
 são normais. A segunda execução termina com `Removed 0 item(s); kept 0; N operation line(s) printed.`,
 sem erro, e a linha final `Reset complete. Next: git pull or checkout the version under test, then run install-dev.ps1.`
 
-```text
-COLE AQUI (a saída da segunda execução basta; inclua a primeira se falhou)
-```
-☐ passou ☐ falhou
-Observações:
+**Registrar:** a saída da segunda execução (a primeira também, se falhou).
+
 
 ### A3. `-KeepConfig` (V-021)
 
 **Objetivo:** confirmar que o reset preserva `config.json` com `-KeepConfig` e o remove sem a opção.
 
-1. Crie uma configuração inofensiva, rode o reset com `-KeepConfig` e confira que ela sobreviveu:
+1. `🤖 Agente (terminal)`: rode:
 
    ```powershell
    New-Item -ItemType Directory -Force "$env:APPDATA\ArchitecturalMCP" | Out-Null
    [System.IO.File]::WriteAllText("$env:APPDATA\ArchitecturalMCP\config.json", '{"bridge":{"port":0}}')
    powershell -ExecutionPolicy Bypass -File scripts\windows\reset-dev.ps1 -KeepConfig
    Test-Path "$env:APPDATA\ArchitecturalMCP\config.json"
-   ```
-2. Rode o reset sem a opção e confira de novo:
-
-   ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\windows\reset-dev.ps1
    Test-Path "$env:APPDATA\ArchitecturalMCP\config.json"
    ```
 
-**Resultado esperado:** no passo 1, uma linha `[KEEP  ] ...\ArchitecturalMCP`, a frase
-`Your config was kept: ...\config.json` e `Test-Path` imprime `True`. No passo 2, `Test-Path` imprime `False`.
+**Esperado:** com `-KeepConfig`, uma linha `[KEEP  ] ...\ArchitecturalMCP`, a frase
+`Your config was kept: ...\config.json` e `Test-Path` imprime `True`. Sem a opção, o segundo `Test-Path` imprime `False`.
 
-```text
-COLE AQUI
-```
-☐ passou ☐ falhou
-Observações:
 
 ### A4. Instalar com os dois registros, duas vezes (V-015, V-017, V-018, V-019, V-021)
 
 **Objetivo:** instalar a extensão e o servidor Python e registrar o servidor no Claude Code e no Codex; a segunda execução deve terminar no mesmo estado.
 
-1. Rode duas vezes (exige rede na primeira):
+1. `🤖 Agente (terminal)`: rode duas vezes (exige rede na primeira):
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\windows\install-dev.ps1 -RegisterClaude -RegisterCodex
    powershell -ExecutionPolicy Bypass -File scripts\windows\install-dev.ps1 -RegisterClaude -RegisterCodex
    ```
-2. Se a pasta Plugins impressa em `Plugins :` for diferente de
-   `%APPDATA%\SketchUp\SketchUp 2025\SketchUp\Plugins`, anote o caminho real (V-015).
+2. `🤖 Agente (terminal)`: se a pasta Plugins impressa em `Plugins :` for diferente de
+   `%APPDATA%\SketchUp\SketchUp 2025\SketchUp\Plugins`, registre o caminho real (V-015).
 
-**Resultado esperado:** cabeçalho `install-dev: Architectural MCP development install` com `Resolved paths:`;
+**Esperado:** cabeçalho `install-dev: Architectural MCP development install` com `Resolved paths:`;
 `[RUN   ] uv sync (in ...)` sem erro; linhas `[REMOVE]` ou `[SKIP  ]` da instalação anterior; `[CREATE]`,
 `[COPY  ]` para o loader `architectural_mcp.rb` e a pasta `architectural_mcp\`; `[WRITE ]` de `build_info.json`;
 `[RUN   ] claude mcp remove architectural-mcp ...` e `[RUN   ] claude mcp add --transport stdio architectural-mcp -- uv run --directory C:\archmcp-exp\repo architectural-mcp`,
@@ -284,87 +372,107 @@ não existir, o script avisa (`codex mcp remove did not succeed ...`) e continua
 `Done. Extension version X, commit <7 caracteres>.` sem `(dirty)`. A segunda execução termina igual
 (agora com `[REMOVE]` onde a primeira tinha `[SKIP  ]`).
 
-```text
-COLE AQUI (saída da segunda execução; inclua a primeira se falhou)
-```
-☐ passou ☐ falhou
-Observações:
+**Registrar:** saída da segunda execução (a primeira também, se falhou).
+Atenção: o Claude Code **desta sessão** ainda não enxerga o servidor recém-registrado (ver R1).
+
 
 ### A5. Status
 
 **Objetivo:** confirmar que o estado instalado é o esperado e que o commit instalado é o commit sob teste.
 
-1. Rode:
+1. `🤖 Agente (terminal)`: rode:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\windows\status.ps1
    ```
-2. Opcional (V-021, só se `pwsh` existir): rode o mesmo com
-   `pwsh -ExecutionPolicy Bypass -File scripts\windows\status.ps1` e anote diferenças.
+2. `🤖 Agente (terminal)`: opcional (V-021, só se `pwsh` existir): o mesmo com
+   `pwsh -ExecutionPolicy Bypass -File scripts\windows\status.ps1`, e registre diferenças.
 
-**Resultado esperado:** `Not running.` em SketchUp e LayOut; `Loader ...: present` e `Folder ...: present`;
+**Esperado:** `Not running.` em SketchUp e LayOut; `Loader ...: present` e `Folder ...: present`;
 `build_info.json: version X, commit <igual ao commit sob teste>, dirty False, built_at ...`;
 `bridge.json: absent (...); the bridge is not running`; `config.json absent (...); defaults apply, eval_ruby is disabled`;
 `Checkout commit <igual> , extension source version X`; `.venv: present`; `uv: uv <versão>`;
 `Claude Code: registered (for the repository folder)`; `Codex: registered`.
 
-```text
-COLE AQUI
-```
-☐ passou ☐ falhou
-Observações:
+
+Ao terminar a Parte 1, avise: "Terminei a parte do terminal. Agora é com você, no SketchUp."
+
+---
+
+## Parte 2: Você faz no SketchUp (70 a 100 min)
+
+**Quem faz:** a operadora, com o agente guiando passo a passo e anotando. O agente só roda comandos de apoio (conferir arquivos, ler `bridge.json` sem o token).
+Em cada passo, a operadora copia o texto do Ruby Console e cola no chat; o agente registra.
+
+### A1. Nomes dos processos e recusa do script (V-016)
+
+**Objetivo:** confirmar que os processos se chamam `SketchUp` e `LayOut` e que o reset se recusa a rodar com eles abertos.
+
+1. `👤 Você (SketchUp/LayOut)`: abra o SketchUp e o LayOut (modelo vazio serve). Escreva `feito`.
+2. `🤖 Agente (terminal)`: rode:
+
+   ```powershell
+   Get-Process SketchUp, LayOut
+   powershell -ExecutionPolicy Bypass -File scripts\windows\reset-dev.ps1
+   ```
+
+   Se `Get-Process` acusar processo não encontrado, descubra os nomes reais:
+   `Get-Process | Where-Object { $_.ProcessName -match 'sketch|layout' }`.
+3. `👤 Você (SketchUp/LayOut)`: feche o SketchUp e o LayOut. Escreva `feito`.
+
+**Esperado:** `Get-Process` lista os dois processos. O reset imprime o cabeçalho
+(`reset-dev: removing Architectural MCP install artefacts` e `Resolved paths:`), depois para com o erro
+`SketchUp or LayOut is running: SketchUp (pid N), LayOut (pid M). Close it and run the script again.`
+e não remove nada (nenhuma linha `[REMOVE]`).
+
+
+Se o reset removeu algo (linhas `[REMOVE]`) em vez de recusar, registre `falhou` e o agente roda de novo
+`powershell -ExecutionPolicy Bypass -File scripts\windows\install-dev.ps1 -RegisterClaude -RegisterCodex` (comando deste pacote) antes de seguir.
 
 ### A6. Primeira abertura do SketchUp (V-004, V-007, V-009, V-015)
 
 **Objetivo:** confirmar que o SketchUp carrega a extensão, mostra o menu, abre a ponte e escreve o `bridge.json`.
 
-1. Abra o SketchUp (modelo novo vazio serve). Abra também `Window > Ruby Console` antes de qualquer outra coisa.
-2. Observe e anote:
-   - Se aparece o aviso do Firewall do Windows Defender (copie o texto e a resposta dada; nenhum é esperado).
-   - Se aparece um diálogo de extensão não identificada/não assinada do SketchUp (UNVERIFIED, mas
-     plausível com a política padrão de carga). Se aparecer, copie o texto e escolha carregar a extensão.
-     Se a extensão ficar bloqueada, o SketchUp tem a política "Identified Extensions Only" em
-     `Extensions > Extension Manager` (engrenagem de configurações): anote, marque falhou e, só para seguir,
-     mude para "Approve Unidentified Extensions" (preferência do SketchUp, não do repositório; desfaça no fim).
-   - O menu `Extensions > Architectural MCP` com `Start bridge`, `Stop bridge` e `Bridge status`.
-3. Confira no Ruby Console a linha `Architectural MCP [info] bridge listening on 127.0.0.1:<port>`.
-4. Clique em `Extensions > Architectural MCP > Bridge status`.
-5. No PowerShell, mostre o `bridge.json` sem o token:
+1. `👤 Você (SketchUp/LayOut)`: abra o SketchUp (modelo novo vazio serve) e, antes de qualquer outra coisa,
+   abra `Window > Ruby Console`. Observe o que aparece e responda ao agente:
+   - Apareceu algum aviso do Firewall do Windows Defender? Se sim, copie o texto e diga o que respondeu (nenhum é esperado).
+   - Apareceu alguma janela falando de extensão "não identificada" ou "não assinada"? (UNVERIFIED, mas
+     plausível.) Se sim, copie o texto e escolha carregar a extensão. Se a extensão ficar bloqueada, o SketchUp
+     tem a política "Identified Extensions Only" em `Extensions > Extension Manager` (engrenagem de
+     configurações): diga ao agente (falhou) e, só para seguir, mude para "Approve Unidentified Extensions"
+     (preferência do SketchUp, não do repositório; volte ao valor original no E3).
+   - O menu `Extensions > Architectural MCP` existe, com `Start bridge`, `Stop bridge` e `Bridge status`?
+2. `👤 Você (SketchUp/LayOut)`: copie do Ruby Console a linha que começa com
+   `Architectural MCP [info] bridge listening on 127.0.0.1:` e cole no chat.
+3. `👤 Você (SketchUp/LayOut)`: clique em `Extensions > Architectural MCP > Bridge status`, copie a linha nova
+   do console e cole no chat.
+4. `🤖 Agente (terminal)`: mostre o `bridge.json` sem o token:
 
    ```powershell
    Get-Content "$env:LOCALAPPDATA\ArchitecturalMCP\bridge.json" -Raw | ConvertFrom-Json | Select-Object protocol_version, port, pid, started_at
    ```
-6. Deixe o SketchUp aberto para a Parte B.
+5. Deixe o SketchUp aberto para os experimentos B.
 
-**Resultado esperado:** menu presente; sem prompt de firewall; linha `bridge listening` com porta
-dinâmica; `Bridge status` imprime
-`Architectural MCP [info] version X, commit <igual ao commit sob teste>, bridge running on 127.0.0.1:<port>`;
+**Esperado:** menu presente; sem prompt de firewall; linha `bridge listening` com porta dinâmica; `Bridge status`
+imprime `Architectural MCP [info] version X, commit <igual ao commit sob teste>, bridge running on 127.0.0.1:<port>`;
 `bridge.json` existe com `protocol_version`, `port`, `pid` e `started_at`.
 
-```text
-COLE AQUI (linhas do console; firewall sim/não; diálogo de extensão sim/não e texto; menu sim/não; saída do passo 5)
-```
-☐ passou ☐ falhou
-Observações:
+**Registrar:** linhas do console; firewall sim/não; diálogo de extensão sim/não e texto; menu sim/não; saída do passo 4.
 
----
 
-## Parte B: Experimentos TASK-8 (60 a 90 min)
+### Bloco B: Experimentos TASK-8 (60 a 90 min)
 
-**Objetivo geral:** responder, no SketchUp e no LayOut reais, as perguntas que decidem a ADR 0003: a
-ponte timer + TCP é viável? A API do LayOut funciona a partir do console do SketchUp? Uma operação é
-um único desfazer?
+**Objetivo geral:** responder, no SketchUp e no LayOut reais, as perguntas que decidem a ADR 0003: a ponte
+timer + TCP é viável? A API do LayOut funciona a partir do console do SketchUp? Uma operação é um único desfazer?
 
-Tudo roda no Ruby Console do SketchUp (`Window > Ruby Console`). Cada experimento imprime linhas
-`RESULT ...` (achados) e `ERROR ...` (falhas). **Cole o console inteiro** no bloco de cada experimento.
-Os resultados ficam neste arquivo; o orquestrador os transfere para as linhas indicadas em
-`docs/research/task-8-runtime-results.md` (coluna "Observed result"; o campo "Status" fica com ele).
+**Como funciona:** neste bloco a operadora faz quase tudo no Ruby Console. Cada experimento imprime linhas
+`RESULT ...` (achados) e `ERROR ...` (falhas). O agente pede que ela cole o texto do console inteiro no chat
+e o registra. O orquestrador transfere os resultados para `docs/research/task-8-runtime-results.md`
+(coluna "Observed result"; o "Status" fica com ele).
 
-Segurança: os scripts só escrevem arquivos novos chamados `archmcp_exp_*` em `C:/archmcp-exp/out`
-e se recusam a sobrescrever. A única sobrescrita é a do 3c, que regrava o arquivo criado pelo 3a.
-Os experimentos 5 e 6 mexem no modelo aberto: siga as instruções de cópia.
-
-Ordem obrigatória e restrições:
+Segurança: os scripts só escrevem arquivos novos `archmcp_exp_*` em `C:/archmcp-exp/out` e se recusam a
+sobrescrever. A única sobrescrita é a do 3c, que regrava o arquivo criado pelo 3a. Os experimentos 5 e 6 mexem
+no modelo aberto: siga as instruções de cópia.
 
 | Ordem | Experimento | Script | Linhas de resultado | Cobre |
 | --- | --- | --- | --- | --- |
@@ -376,49 +484,46 @@ Ordem obrigatória e restrições:
 | B5 | 5 atualização de referência (substitui o modelo aberto; salve antes) | `experiments/layout/05_model_reference_update.rb` | 5 | V-001 |
 | B6 | 6 desfazer (só na cópia `archmcp_exp_06_undo_copy.skp`) | `experiments/sketchup/06_undo_operation.rb` | 6 | V-001 |
 
-- B0 vem primeiro. B4 e B5 precisam do fixture; B5 precisa do `.layout` do B4. B6 precisa de uma
-  cópia do fixture feita no Explorer.
-- Antes do B2: `Extensions > Architectural MCP > Stop bridge`. É só precaução (UNVERIFIED que algo
-  conflite): a ponte da extensão usa porta dinâmica (config `bridge.port` 0) e o experimento 2 usa a
-  porta fixa 47831 e não mexe no `bridge.json`; parar a ponte mantém os timers separados e deixa o B2
-  medir a responsividade sozinho. Depois do passo 6 do B2, rode `Start bridge` de novo (ou reinicie o SketchUp).
+Ordem obrigatória e restrições:
+
+- B0 vem primeiro. B4 e B5 precisam do fixture; B5 precisa do `.layout` do B4. B6 precisa de uma cópia do fixture.
+- Antes do B2: `Extensions > Architectural MCP > Stop bridge`. É só precaução (UNVERIFIED que algo conflite): a
+  ponte da extensão usa porta dinâmica e o experimento 2 usa a porta fixa 47831 e não mexe no `bridge.json`.
+  Depois do passo 7 do B2, `Start bridge` de novo.
 - O 2e e a checagem de firewall do A6 respondem à mesma pergunta (V-004); registre os dois.
 - O LayOut deve estar fechado para B3 (3a e 3b), B4 e B5. O passo 3c abre o LayOut; feche-o depois.
-- Não rode um experimento duas vezes: os scripts recusam arquivos existentes. Se precisar repetir,
-  diga ao orquestrador (apagar os `archmcp_exp_*` exige `reset-dev.ps1 -ExperimentsOutDir`).
+- Não rode um experimento duas vezes: os scripts recusam arquivos existentes. Se precisar repetir, avise o
+  orquestrador (apagar os `archmcp_exp_*` exige `reset-dev.ps1 -ExperimentsOutDir`).
+- Em cada experimento, o agente diz à operadora: "cole este bloco no Ruby Console, aperte Enter, depois
+  copie todo o texto do console e cole aqui".
+
 
 ### B0. Experimento 0: modelo de teste (fixture) (V-001)
 
-**Objetivo:** gerar um modelo reprodutível (quatro paredes, porta, janela, cenas Plan, Elevation e
-Section) e salvá-lo como `.skp` novo.
+**Objetivo:** gerar um modelo reprodutível (quatro paredes, porta, janela, cenas Plan, Elevation e Section) e salvá-lo como `.skp` novo.
 
-**Pré-condições:** SketchUp aberto com modelo vazio e não salvo; `C:/archmcp-exp/out/archmcp_exp_fixture.skp` não existe.
+**Pré-condições:** SketchUp aberto com modelo vazio e não salvo; `C:/archmcp-exp/out/archmcp_exp_fixture.skp` não existe (o agente confere com `Test-Path`).
 
-1. `File > New`. Depois `Edit > Select All` e `Edit > Delete` para apagar a figura de escala do modelo (o script recusa modelo não vazio).
-2. Confirme que a barra de título não mostra nome de arquivo e que não há nenhuma figura no modelo.
-3. No Ruby Console, rode:
+1. `👤 Você (SketchUp/LayOut)`: `File > New`. Depois `Edit > Select All` e `Edit > Delete` (apaga a figura de
+   escala; o script recusa modelo não vazio). Confira que a barra de título não mostra nome de arquivo e que
+   não há figura no modelo. Escreva `feito`.
+2. `👤 Você (SketchUp/LayOut)`: cole no Ruby Console, aperte Enter e cole o texto do console no chat:
 
    ```ruby
    load 'C:/archmcp-exp/repo/experiments/fixture/generate_fixture.rb'
    ArchMcpExperiments::Fixture.run('C:/archmcp-exp/out')
    ```
-4. Confira o console e o modelo.
+3. `👤 Você (SketchUp/LayOut)`: responda: o modelo mostra quatro paredes? Há uma porta no lado sul e uma
+   janela no norte? O painel `Window > Scenes` lista Plan, Elevation e Section? A barra de título mostra
+   `archmcp_exp_fixture.skp`?
+4. `🤖 Agente (terminal)`: confirme `Test-Path C:\archmcp-exp\out\archmcp_exp_fixture.skp`.
 
-**Resultado esperado:** linhas `RESULT geometry_groups=6`, `RESULT scene=Plan perspective=false`,
+**Esperado:** linhas `RESULT geometry_groups=6`, `RESULT scene=Plan perspective=false`,
 `RESULT scene=Elevation perspective=false`, `RESULT scene=Section perspective=false section_plane=x_3.5m`,
 `RESULT fixture_path=C:/archmcp-exp/out/archmcp_exp_fixture.skp` e `RESULT fixture_saved=true`; nenhuma linha `ERROR`.
-O modelo mostra quatro paredes, uma porta no lado sul e uma janela no norte; o painel Scenes lista Plan,
-Elevation e Section; a barra de título agora mostra `archmcp_exp_fixture.skp`. Se o modelo não estava
-vazio, o script falha antes de mudar qualquer coisa: refaça com `File > New`.
+As respostas do passo 3 são todas "sim". Se o modelo não estava vazio, o script falha antes de mudar qualquer coisa: refazer com `File > New`.
 
-```text
-COLE AQUI (console completo)
-```
-Linha de resultado 0 (uma frase para o orquestrador: fixture gerado e salvo, sim ou não):
-COLE AQUI
-
-☐ passou ☐ falhou
-Observações:
+**Registrar:** console completo; respostas; linha de resultado 0 (uma frase: fixture gerado e salvo, sim ou não).
 
 ### B1. Experimento 1: ambiente (V-001, V-011)
 
@@ -426,49 +531,43 @@ Observações:
 
 **Pré-condições:** SketchUp 2025 aberto, qualquer modelo; o script só lê.
 
-1. No Ruby Console, rode:
+1. `👤 Você (SketchUp/LayOut)`: cole no Ruby Console, Enter, e cole o texto do console no chat:
 
    ```ruby
    load 'C:/archmcp-exp/repo/experiments/sketchup/01_environment.rb'
    ArchMcpExperiments::Environment.run
    ```
-2. Copie as linhas `RESULT`.
 
-**Resultado esperado:** oito linhas, nesta ordem: `RESULT sketchup_version=...` (esperado 25.x),
+**Esperado:** oito linhas, nesta ordem: `RESULT sketchup_version=...` (esperado 25.x),
 `sketchup_version_number=...`, `layout_defined=...`, `layout_document_defined=...`, `send_to_layout_defined=...`,
 `ruby_version=...` (esperado 3.2.x), `ruby_platform=...`, `main_thread=true`. Sem `ERROR`.
 `layout_defined=true` significa que o módulo `Layout` existe neste processo; `false` significa que a API
 do LayOut não está disponível no console do SketchUp (então B3 a B5 provavelmente falharão com `NameError`:
-rode-os mesmo assim e cole os erros).
+rode-os mesmo assim e registre os erros).
 
-```text
-COLE AQUI (console completo)
-```
-Linhas de resultado: 1a (versões do SketchUp e do Ruby) e 1b (`Layout` disponível sim/não):
-COLE AQUI
-
-☐ passou ☐ falhou
-Observações:
+**Registrar:** console completo; linhas de resultado 1a (versões do SketchUp e do Ruby) e 1b (`Layout` disponível sim/não).
 
 ### B2. Experimento 2: ponte TCP lida por timer (V-001, V-004, V-005)
 
-**Objetivo:** validar o desenho da ponte: um servidor TCP em loopback lido por `UI.start_timer`
-(0,1 s) sem nunca esperar I/O, com conexão persistente, cliente ocioso sem travar o SketchUp, e diálogo
-modal aberto de dentro do timer (necessário para a confirmação do `eval_ruby`).
+**Objetivo:** validar o desenho da ponte: servidor TCP em loopback lido por `UI.start_timer` (0,1 s) sem nunca
+esperar I/O, com conexão persistente, cliente ocioso sem travar o SketchUp, e diálogo modal aberto de dentro do
+timer (necessário para a confirmação do `eval_ruby`).
 
-**Pré-condições:** SketchUp aberto (qualquer modelo); `Stop bridge` já executado; porta 47831 livre
-(`Get-NetTCPConnection -LocalPort 47831 -ErrorAction SilentlyContinue` não imprime nada); uma segunda janela
-do PowerShell aberta na mesma máquina.
+**Pré-condições:** `Stop bridge` já executado; porta 47831 livre
+(`Get-NetTCPConnection -LocalPort 47831 -ErrorAction SilentlyContinue` não imprime nada). Nesta parte é o
+**agente** quem faz o papel de cliente TCP (a segunda janela do PowerShell de antes não é necessária).
 
-1. No Ruby Console, rode:
+1. `👤 Você (SketchUp/LayOut)`: `Extensions > Architectural MCP > Stop bridge`. Depois cole no Ruby Console e Enter:
 
    ```ruby
    load 'C:/archmcp-exp/repo/experiments/sketchup/02_bridge_timer_tcp.rb'
    ArchMcpExperiments::BridgeTimerTcp.start
    ```
 
-   Esperado: `RESULT bridge_port=47831 bridge_started=true` e, no primeiro tick, `RESULT main_thread_in_timer=true` (ou `false`: anote).
-2. **2a/2b, conexão persistente.** Na segunda janela do PowerShell, rode as linhas uma a uma. Cada `ReadLine()` imprime uma resposta JSON com o mesmo `id`:
+   Responda: apareceu uma janela de Firewall do Windows (2e)? Se sim, copie o texto, diga o que respondeu e
+   avise o agente. Cole o texto do console no chat. Esperado: `RESULT bridge_port=47831 bridge_started=true` e,
+   no primeiro tick, `RESULT main_thread_in_timer=true` (ou `false`: anote).
+2. `🤖 Agente (terminal)` (2a/2b, conexão persistente): rode o bloco e registre as três respostas:
 
    ```powershell
    $c = New-Object System.Net.Sockets.TcpClient('127.0.0.1', 47831)
@@ -477,158 +576,143 @@ do PowerShell aberta na mesma máquina.
    $w.WriteLine('{"id":1,"method":"echo","params":{"x":1}}'); $r.ReadLine()
    $w.WriteLine('{"id":"two","method":"echo","params":{}}'); $r.ReadLine()
    $w.WriteLine('not json'); $r.ReadLine()
+   $c.Close()
    ```
 
-   Esperado, na ordem: `{"id":1,"result":{"echo":{"x":1}},"main_thread":true}`, depois a resposta
-   com `"id":"two"` e `{"echo":{}}`, depois `{"id":null,"error":{"code":"parse_error","message":"..."}}`. No console do SketchUp: `RESULT client_connected=true`.
-3. **2d, modal dentro do timer.** Na mesma sessão do PowerShell:
+   Esperado, na ordem: `{"id":1,"result":{"echo":{"x":1}},"main_thread":true}`, depois a resposta com
+   `"id":"two"` e `{"echo":{}}`, depois `{"id":null,"error":{"code":"parse_error","message":"..."}}`.
+   Cada resposta em cerca de 0,1 a 0,3 s. O console do SketchUp mostra `RESULT client_connected=true`.
+3. `🤖 Agente (terminal)` e `👤 Você (SketchUp/LayOut)` (2d, modal dentro do timer). O agente avisa a operadora:
+   "daqui a instantes vai aparecer uma janela Sim/Não no SketchUp, com o texto `ArchMCP experiment 2d: allow this
+   test call?`; espere uns 5 segundos e clique **Yes**". Quando ela disser que está pronta, o agente roda o
+   bloco abaixo, que fica esperando (use limite de tempo de pelo menos 2 minutos). A operadora clica **Yes** e
+   depois responde: quantas janelas apareceram (esperado: exatamente uma; se não aparecer, procure atrás de
+   outras janelas) e se o SketchUp ficou responsivo.
 
    ```powershell
+   $c = New-Object System.Net.Sockets.TcpClient('127.0.0.1', 47831)
+   $s = $c.GetStream(); $w = New-Object System.IO.StreamWriter($s); $w.AutoFlush = $true
+   $r = New-Object System.IO.StreamReader($s)
    $w.WriteLine('{"id":3,"method":"modal","params":{}}'); $r.ReadLine()
+   $c.Close()
    ```
 
-   Um diálogo Sim/Não aparece no SketchUp com o texto `ArchMCP experiment 2d: allow this test call?`
-   (se não aparecer, procure atrás de outras janelas). Espere cerca de 5 s e responda **Yes**. A resposta deve ser
-   `{"id":3,"result":{"modal_answer":"yes"},"main_thread":true}`. Conte quantos diálogos aparecem (esperado: exatamente um)
-   e anote se linhas `RESULT reentrant_tick=true` surgem no console enquanto o diálogo está aberto. Depois rode `$c.Close()`
-   (o console mostra `RESULT client_disconnected reason=eof`).
-4. **2c, cliente ocioso.** No PowerShell:
+   Esperado: resposta `{"id":3,"result":{"modal_answer":"yes"},"main_thread":true}`; no console, um
+   `RESULT client_disconnected reason=eof` depois. Pergunte também se linhas `RESULT reentrant_tick=true`
+   surgiram no console enquanto o diálogo estava aberto (peça o texto do console).
+4. `👤 Você (SketchUp/LayOut)` e `🤖 Agente (terminal)` (2c, cliente ocioso). O agente diz: "quando eu avisar,
+   por 30 segundos, gire o modelo com o mouse (Orbit) e abra menus; depois me diga se o SketchUp travou ou
+   engasgou". Em seguida roda:
 
    ```powershell
    $c = New-Object System.Net.Sockets.TcpClient('127.0.0.1', 47831); Start-Sleep 30; $c.Close()
    ```
 
-   Durante os 30 s, orbite o modelo e abra menus no SketchUp. Anote qualquer travada ou engasgo.
-5. No Ruby Console: `ArchMcpExperiments::BridgeTimerTcp.stop`. Esperado: `RESULT bridge_stopped=true`.
-6. Repita a primeira linha `$c = New-Object System.Net.Sockets.TcpClient('127.0.0.1', 47831)`. Ela deve falhar com erro
-   de conexão recusada, o que mostra que a porta foi liberada.
-7. Rode `Extensions > Architectural MCP > Start bridge` (ou reinicie o SketchUp) para religar a ponte da extensão.
+   Registre: travou? (sim/não).
+5. `👤 Você (SketchUp/LayOut)`: cole no Ruby Console e Enter, e cole o texto do console no chat. Esperado: `RESULT bridge_stopped=true`.
 
-**O que observar (2e):** apareceu prompt do Firewall do Windows no passo 1 ou 2? Se sim, copie o texto, a
-resposta dada e se as requisições continuaram funcionando.
+   ```ruby
+   ArchMcpExperiments::BridgeTimerTcp.stop
+   ```
+6. `🤖 Agente (terminal)`: confirme que a porta foi liberada: rode a linha abaixo; deve falhar com conexão
+   recusada. Registre o erro.
 
-**Resultado esperado:** respostas em cerca de 0,1 a 0,3 s; SketchUp responsivo nos passos 2 a 4; um único
-diálogo; nenhum `ERROR`; sem prompt de firewall (não esperado).
+   ```powershell
+   $c = New-Object System.Net.Sockets.TcpClient('127.0.0.1', 47831)
+   ```
+7. `👤 Você (SketchUp/LayOut)`: `Extensions > Architectural MCP > Start bridge` (religa a ponte da extensão). Escreva `feito`.
 
-```text
-COLE AQUI (console do SketchUp completo + as respostas JSON do PowerShell + erro do passo 6)
-```
-Linhas de resultado: 2a (thread do callback: `main_thread_in_timer`), 2b (respostas com ids texto e inteiro),
-2c (SketchUp responsivo com cliente ocioso, sim/não), 2d (modal: quantos diálogos, `reentrant_tick`, resposta),
-2e (firewall: sim/não, texto):
-COLE AQUI
+**Esperado:** SketchUp responsivo nos passos 2 a 4; um único diálogo; nenhum `ERROR`; sem prompt de firewall (não esperado).
 
-☐ passou ☐ falhou
-Observações:
+**Registrar:** console completo; respostas JSON; erro do passo 6; linhas de resultado 2a (thread do callback,
+`main_thread_in_timer`), 2b (respostas com ids texto e inteiro), 2c (SketchUp responsivo com cliente ocioso,
+sim/não), 2d (modal: quantos diálogos, `reentrant_tick`, resposta), 2e (firewall: sim/não, texto).
 
 ### B3. Experimento 3: ciclo de vida do documento LayOut (V-001, V-011, V-014)
 
-**Objetivo:** verificar criar, salvar, abrir e regravar `.layout` com o LayOut fechado (3a, 3b) e abrir e
-salvar enquanto o arquivo está aberto no aplicativo LayOut (3c).
+**Objetivo:** verificar criar, salvar, abrir e regravar `.layout` com o LayOut fechado (3a, 3b) e abrir e salvar
+enquanto o arquivo está aberto no aplicativo LayOut (3c).
 
-**Pré-condições:** LayOut **fechado** para 3a e 3b; `C:/archmcp-exp/out/` existe; modelo opcional de
-template (`.layout` com carimbo) só se você tiver um; para o 3c, `archmcp_exp_03a_new.layout` existe.
+**Pré-condições:** LayOut **fechado** para 3a e 3b; `C:/archmcp-exp/out/` existe; para o 3c,
+`archmcp_exp_03a_new.layout` existe. Não use template (o padrão é sem template).
 
 **3a e 3b**
 
-1. Feche o LayOut.
-2. No Ruby Console, rode:
+1. `👤 Você (SketchUp/LayOut)`: confirme que o LayOut está fechado. Cole no Ruby Console, Enter, e cole o texto do console no chat:
 
    ```ruby
    load 'C:/archmcp-exp/repo/experiments/layout/03_document_lifecycle.rb'
    ArchMcpExperiments::DocumentLifecycle.run('C:/archmcp-exp/out')
    ```
-
-   Para usar um template, passe-o como segundo argumento:
-   `ArchMcpExperiments::DocumentLifecycle.run('C:/archmcp-exp/out', 'C:/archmcp-exp/template.layout')`
-   (só se você tiver o template; o padrão é sem template).
-3. Confira que `archmcp_exp_03a_new.layout` e `archmcp_exp_03b_resaved.layout` existem em `C:\archmcp-exp\out`.
+2. `🤖 Agente (terminal)`: confirme que `archmcp_exp_03a_new.layout` e `archmcp_exp_03b_resaved.layout` existem em `C:\archmcp-exp\out`.
 
 **3c**
 
-4. Dê um duplo clique em `C:\archmcp-exp\out\archmcp_exp_03a_new.layout` para abri-lo no LayOut. Deixe o LayOut aberto e não edite o documento.
-5. No Ruby Console, rode:
+3. `👤 Você (SketchUp/LayOut)`: no Explorador de Arquivos, dê duplo clique em
+   `C:\archmcp-exp\out\archmcp_exp_03a_new.layout` para abri-lo no LayOut. Deixe o LayOut aberto e **não edite**
+   o documento. Escreva `feito`.
+4. `👤 Você (SketchUp/LayOut)`: cole no Ruby Console, Enter, e cole o texto do console no chat:
 
    ```ruby
    ArchMcpExperiments::DocumentLifecycle.run_while_open('C:/archmcp-exp/out')
    ```
-6. Copie cada linha `ERROR` exatamente. Anote qualquer diálogo do LayOut (por exemplo, arquivo em uso ou
-   conflito de gravação) e o texto dele. Compare a janela do LayOut com o resultado da chamada.
-7. Feche o LayOut. Anote se `archmcp_exp_03c_new_path.layout` foi criado.
+5. `👤 Você (SketchUp/LayOut)`: responda: o LayOut mostrou alguma janela (por exemplo "arquivo em uso" ou
+   conflito de gravação)? O que estava escrito? Depois feche o LayOut (se perguntar se salva, responda "No"/"Don't Save").
+6. `🤖 Agente (terminal)`: confira se `archmcp_exp_03c_new_path.layout` foi criado.
 
-**Resultado esperado (3a, 3b):** `RESULT 3a_pages=2` (UNVERIFIED: o documento novo já tem uma página e o script
-acrescenta outra; anote o valor real), `RESULT saved_path=C:/archmcp-exp/out/archmcp_exp_03a_new.layout`,
+**Esperado (3a, 3b):** `RESULT 3a_pages=2` (UNVERIFIED: o documento novo já tem uma página e o script
+acrescenta outra; registre o valor real), `RESULT saved_path=C:/archmcp-exp/out/archmcp_exp_03a_new.layout`,
 `RESULT step=3a_create_and_save status=ok`, `RESULT 3b_opened_pages=... opened_path=...`,
 `RESULT saved_path=C:/archmcp-exp/out/archmcp_exp_03b_resaved.layout`, `RESULT step=3b_open_and_resave status=ok`.
-**3c:** o resultado é aberto (UNVERIFIED): a documentação diz que `save` levanta erro se o arquivo está aberto
-no LayOut. Registre, para cada passo `3c_open_while_open`, `3c_save_same_path` e `3c_save_new_path`, se saiu
-`RESULT step=... status=ok` ou `ERROR step=... class=... message=...`, e se o arquivo ficou corrompido ou o LayOut reclamou.
+**3c:** resultado aberto (UNVERIFIED): a documentação diz que `save` levanta erro se o arquivo está aberto no
+LayOut. Registre, para cada passo `3c_open_while_open`, `3c_save_same_path` e `3c_save_new_path`, se saiu
+`RESULT step=... status=ok` ou `ERROR step=... class=... message=...` (literalmente), e se o arquivo ficou corrompido ou o LayOut reclamou.
 
-```text
-COLE AQUI (console completo de 3a/3b e depois de 3c, separados por uma linha em branco; diálogos do LayOut)
-```
-Linhas de resultado: 3a (criar e salvar com LayOut fechado), 3b (abrir e salvar em novo caminho),
-3c (abrir, salvar no mesmo caminho e salvar em novo caminho com o arquivo aberto no LayOut):
-COLE AQUI
-
-☐ passou ☐ falhou
-Observações:
+**Registrar:** console de 3a/3b e de 3c separados; diálogos do LayOut; linhas de resultado 3a (criar e salvar
+com LayOut fechado), 3b (abrir e salvar em novo caminho), 3c (abrir, salvar no mesmo caminho e salvar em novo
+caminho com o arquivo aberto no LayOut).
 
 ### B4. Experimento 4: pipeline MVP, modelo para layout para PDF (V-001, V-011, V-012)
 
-**Objetivo:** a partir do fixture, montar um `.layout` novo com um viewport do SketchUp por cena
-(cena atual, ortográfica, escala), um título, salvar e exportar PDF.
+**Objetivo:** a partir do fixture, montar um `.layout` novo com um viewport do SketchUp por cena (cena atual, ortográfica, escala), um título, salvar e exportar PDF.
 
-**Pré-condições:** B0 concluído (`archmcp_exp_fixture.skp` existe); LayOut **fechado**; `archmcp_exp_04_mvp.layout` e
-`archmcp_exp_04_mvp.pdf` não existem.
+**Pré-condições:** B0 concluído; LayOut **fechado**; `archmcp_exp_04_mvp.layout` e `archmcp_exp_04_mvp.pdf` não existem (o agente confere).
 
-1. No Ruby Console, rode:
+1. `👤 Você (SketchUp/LayOut)`: cole no Ruby Console, Enter (pode levar alguns segundos), e cole o texto do console no chat. Diga se o SketchUp ficou sem resposta durante a execução:
 
    ```ruby
    load 'C:/archmcp-exp/repo/experiments/layout/04_mvp_pipeline.rb'
    ArchMcpExperiments::MvpPipeline.run('C:/archmcp-exp/out', 'C:/archmcp-exp/out/archmcp_exp_fixture.skp')
    ```
-2. Confira o console (ver resultado esperado).
-3. Abra `C:\archmcp-exp\out\archmcp_exp_04_mvp.pdf` em um leitor de PDF. Anote o número de páginas, o conteúdo
-   de cada viewport e o título.
-4. Opcional: abra `archmcp_exp_04_mvp.layout` no LayOut e compare os viewports com o PDF. Em
-   `File > Document Setup > Paper`, leia o tamanho do papel. Selecione um viewport e leia a escala no painel
-   SketchUp Model. Feche o LayOut depois.
+2. `👤 Você (SketchUp/LayOut)`: abra `C:\archmcp-exp\out\archmcp_exp_04_mvp.pdf` em um leitor de PDF e responda:
+   quantas páginas tem? O que aparece em cada página? Existe um título? Feche o PDF.
+3. `👤 Você (SketchUp/LayOut)`: (opcional) abra `archmcp_exp_04_mvp.layout` no LayOut. Em `File > Document Setup > Paper`,
+   diga o tamanho do papel. Clique em um viewport e diga a escala mostrada no painel `SketchUp Model`. Feche o LayOut.
+4. `🤖 Agente (terminal)`: confirme que o `.layout` e o `.pdf` existem em `C:\archmcp-exp\out`.
 
-**Resultado esperado:** `RESULT paper_width=... paper_height=... units_per_docs=inches` (compare com o papel real
-no LayOut: confirma que as unidades são polegadas); `RESULT scene_count=4 scenes=...` (a cena padrão do LayOut
-"Last saved SketchUp View" mais Plan, Elevation e Section); para cada cena do modelo, duas linhas
-`RESULT viewport scene=<nome> perspective=false` e
+**Esperado:** `RESULT paper_width=... paper_height=... units_per_docs=inches` (compare com o papel real no LayOut:
+confirma polegadas); `RESULT scene_count=4 scenes=...` (a cena padrão do LayOut "Last saved SketchUp View" mais Plan, Elevation e Section);
+para cada cena do modelo, duas linhas `RESULT viewport scene=<nome> perspective=false` e
 `RESULT viewport scene=<nome> index=<n> scale=... camera_modified=false`; `RESULT title=added`;
 `RESULT step=04_save_layout status=ok seconds=...`; `RESULT step=04_export_pdf status=ok seconds=...`;
-`RESULT pdf_exists=true`. O PDF tem 3 páginas (uma por cena; Plan visto de cima, Elevation e Section ortográficas) com o título.
-A escala `0.01` supostamente significa 1:100 (NÃO VERIFICADO): anote o que o LayOut mostra no painel SketchUp Model.
-Anote se o SketchUp ficou sem resposta durante `04_save_layout` e `04_export_pdf` e os `seconds=` (definem o
-prazo de exportação da ponte).
+`RESULT pdf_exists=true`. O PDF tem 3 páginas (uma por cena; Plan visto de cima, Elevation e Section
+ortográficas) com o título. A escala `0.01` supostamente significa 1:100 (UNVERIFIED): registre o que o LayOut mostra.
+Registre se o SketchUp ficou sem resposta durante `04_save_layout` e `04_export_pdf` e os `seconds=` (definem o prazo de exportação da ponte).
 
-```text
-COLE AQUI (console completo)
-```
-Número de páginas do PDF, escala vista no LayOut, tamanho do papel (Document Setup), título presente sim/não:
-COLE AQUI
-
-Linhas de resultado: 4a (pipeline completo com LayOut fechado), 4b (unidades em polegadas; `0.01` = 1:100),
-4c (tempos de `04_save_layout` e `04_export_pdf`):
-COLE AQUI
-
-☐ passou ☐ falhou
-Observações:
+**Registrar:** console completo; páginas do PDF, escala vista no LayOut, tamanho do papel, título sim/não; linhas de resultado
+4a (pipeline completo com LayOut fechado), 4b (unidades em polegadas; `0.01` = 1:100), 4c (tempos de `04_save_layout` e `04_export_pdf`).
 
 ### B5. Experimento 5: referência do SketchUp depois de mudar o `.skp` (V-001)
 
-**Objetivo:** verificar `render_needed?` e `render` dos viewports `Layout::SketchUpModel` antes e depois de
-o `.skp` mudar, e como um layout novo reage a uma cópia alterada.
+**Objetivo:** verificar `render_needed?` e `render` dos viewports `Layout::SketchUpModel` antes e depois de o
+`.skp` mudar, e como um layout novo reage a uma cópia alterada.
 
-**Pré-condições:** B0 e B4 concluídos; LayOut **fechado**; nenhum arquivo `archmcp_exp_05_*` existe. **Salve qualquer
-trabalho aberto antes:** o script chama `Sketchup.open_file` em uma cópia, e no Windows isso substitui o modelo atual
-na janela. Se o SketchUp perguntar se salva o modelo atual, responda "No" (não salvar) e anote o prompt.
+**Pré-condições:** B0 e B4 concluídos; LayOut **fechado**; nenhum arquivo `archmcp_exp_05_*` existe (o agente confere).
+**Aviso:** o script chama `Sketchup.open_file` em uma cópia, e no Windows isso substitui o modelo atual na janela.
 
-1. No Ruby Console, rode:
+1. `👤 Você (SketchUp/LayOut)`: não há trabalho seu aberto (só arquivos `archmcp_exp_*`). Cole no Ruby Console,
+   Enter, e cole o texto do console no chat. Se o SketchUp perguntar se salva o modelo atual, responda "No" e
+   copie o texto da pergunta para o agente:
 
    ```ruby
    load 'C:/archmcp-exp/repo/experiments/layout/05_model_reference_update.rb'
@@ -638,26 +722,18 @@ na janela. Se o SketchUp perguntar se salva o modelo atual, responda "No" (não 
      'C:/archmcp-exp/out/archmcp_exp_fixture.skp'
    )
    ```
-2. Olhe a cópia aberta: ela tem um grupo quadrado novo, 2 m a oeste da origem.
-3. Copie as linhas `RESULT` e `ERROR`.
-4. Abra `C:\archmcp-exp\out\archmcp_exp_05_ref_changed.layout` no LayOut e confira se o novo viewport mostra o
-   quadrado acrescentado depois de renderizar. Feche o LayOut.
-5. Reabra o fixture (`File > Open` em `C:\archmcp-exp\out\archmcp_exp_fixture.skp`) se precisar dele depois.
+2. `👤 Você (SketchUp/LayOut)`: olhe a cópia aberta no SketchUp e responda: aparece um grupo quadrado novo, a 2 m a oeste da origem?
+3. `👤 Você (SketchUp/LayOut)`: abra `C:\archmcp-exp\out\archmcp_exp_05_ref_changed.layout` no LayOut. O novo viewport mostra o
+   quadrado acrescentado, depois de renderizar? Feche o LayOut.
+4. `👤 Você (SketchUp/LayOut)`: se precisar do fixture depois, `File > Open` em `C:\archmcp-exp\out\archmcp_exp_fixture.skp`.
 
-**Resultado esperado:** linhas `RESULT before_change_viewport=0 render_needed=...` (uma por viewport) e as de `RESULT step=05_render_... status=ok`;
-`RESULT changed_copy=C:/archmcp-exp/out/archmcp_exp_05_fixture_changed.skp`;
+**Esperado:** linhas `RESULT before_change_viewport=0 render_needed=...` (uma por viewport) e as de
+`RESULT step=05_render_... status=ok`; `RESULT changed_copy=C:/archmcp-exp/out/archmcp_exp_05_fixture_changed.skp`;
 `RESULT ref_layout=C:/archmcp-exp/out/archmcp_exp_05_ref_changed.layout`; `RESULT after_change_viewport=<n> render_needed=...`
-para cada viewport, inclusive o que referencia a cópia alterada. O resultado é aberto (UNVERIFIED): registre os
-valores de `render_needed` e se o viewport da cópia mostra o quadrado. Copie todo `ERROR` literalmente.
+para cada viewport, inclusive o que referencia a cópia alterada. Resultado aberto (UNVERIFIED): registre os valores
+de `render_needed` e se o viewport da cópia mostra o quadrado. Registre todo `ERROR` literalmente.
 
-```text
-COLE AQUI (console completo)
-```
-Linha de resultado 5 (`render_needed` antes e depois, o novo viewport mostra o quadrado sim/não, prompt do SketchUp ao abrir a cópia):
-COLE AQUI
-
-☐ passou ☐ falhou
-Observações:
+**Registrar:** console completo; linha de resultado 5 (`render_needed` antes e depois, novo viewport mostra o quadrado sim/não, prompt do SketchUp ao abrir a cópia).
 
 ### B6. Experimento 6: uma operação é um desfazer (V-001)
 
@@ -665,167 +741,136 @@ Observações:
 
 **Pré-condições:** SketchUp aberto sobre uma **cópia** do fixture, nunca sobre um modelo seu.
 
-1. No Windows Explorer, copie `C:\archmcp-exp\out\archmcp_exp_fixture.skp` para `C:\archmcp-exp\out\archmcp_exp_06_undo_copy.skp`.
-   No SketchUp, `File > Open` nessa cópia.
-2. No Ruby Console, rode:
+1. `🤖 Agente (terminal)`:
+
+   ```powershell
+   Copy-Item C:\archmcp-exp\out\archmcp_exp_fixture.skp C:\archmcp-exp\out\archmcp_exp_06_undo_copy.skp
+   ```
+2. `👤 Você (SketchUp/LayOut)`: `File > Open` em `C:\archmcp-exp\out\archmcp_exp_06_undo_copy.skp`. Se o SketchUp
+   perguntar se salva o modelo anterior, responda "No".
+3. `👤 Você (SketchUp/LayOut)`: cole no Ruby Console, Enter, e cole o texto do console no chat:
 
    ```ruby
    load 'C:/archmcp-exp/repo/experiments/sketchup/06_undo_operation.rb'
    ArchMcpExperiments::UndoOperation.run
    ```
-3. Confira as linhas do console e o cubo de 1 m na origem.
-4. Abra o menu `Edit` e anote o texto do item de desfazer (esperado `Undo ArchMCP Exp Undo Probe`).
-5. Pressione **Ctrl+Z uma vez**.
-6. Observe: o cubo sumiu? Mais alguma coisa mudou (cenas, câmera, outra geometria)?
-7. Não salve o modelo.
+4. `👤 Você (SketchUp/LayOut)`: há um cubo de 1 m na origem? Abra o menu `Edit` e diga o texto do item de desfazer
+   (esperado `Undo ArchMCP Exp Undo Probe`). Feche o menu.
+5. `👤 Você (SketchUp/LayOut)`: pressione **Ctrl+Z uma vez**. O cubo sumiu? Mais alguma coisa mudou (cenas, câmera, outra geometria)?
+6. `👤 Você (SketchUp/LayOut)`: **não salve** o modelo. Escreva `feito`.
 
-**Resultado esperado:** `RESULT entities_before=7`, `RESULT entities_after=8`, `RESULT marker_added=true`,
-`RESULT next_step=press Ctrl+Z once and check the marker disappears` (7 = 6 grupos + plano de corte; UNVERIFIED). Um único Ctrl+Z
-remove exatamente o cubo e nada mais.
+**Esperado:** `RESULT entities_before=7`, `RESULT entities_after=8`, `RESULT marker_added=true`,
+`RESULT next_step=press Ctrl+Z once and check the marker disappears` (7 = 6 grupos + plano de corte; UNVERIFIED).
+Um único Ctrl+Z remove exatamente o cubo e nada mais.
 
-```text
-COLE AQUI (console completo)
-```
-Texto do menu Edit antes do desfazer; cubo removido por um Ctrl+Z (sim/não); outra mudança (sim/não):
-COLE AQUI
+**Registrar:** console completo; texto do menu Edit antes do desfazer; cubo removido por um Ctrl+Z (sim/não); outra mudança (sim/não).
 
-☐ passou ☐ falhou
-Observações:
 
-### Fechamento da Parte B
-
-Confira que cada experimento tem seu bloco preenchido (ou o motivo de não ter rodado). Rode
-`Extensions > Architectural MCP > Start bridge` se ainda não religou a ponte.
-
-```text
-COLE AQUI (o que não coube nos blocos acima, por exemplo texto do firewall; ou "tudo nos blocos")
-```
-☐ passou ☐ falhou
-Observações:
-
----
-
-## Parte C: Ponte de ponta a ponta (25 min)
-
-**Objetivo geral:** confirmar que o servidor MCP em Python encontra o SketchUp pelo `bridge.json`, conversa com a
-extensão, compara versões e se recupera de saída normal, morte do SketchUp e build ausente.
-
-### Como usar o Claude Code (vale para as Partes C e D1)
-
-1. Abra um PowerShell novo e rode: `cd C:\archmcp-exp\repo` e depois `claude`. O registro foi feito em escopo local
-   para essa pasta, então **precisa** começar dali. Se for a primeira vez nessa pasta, o Claude Code pergunta se você
-   confia na pasta: aceite.
-2. Confirme que o servidor está conectado: dentro do Claude Code digite `/mcp`; a lista deve mostrar `architectural-mcp`
-   conectado (exatamente como a tela aparece é UNVERIFIED). Fora do Claude Code, `claude mcp list` também mostra o
-   estado (UNVERIFIED).
-   Se aparecer como falhou ou ausente: anote o texto, marque o passo como falhou e use "Se algo falhar".
-3. As ferramentas aparecem como `mcp__architectural-mcp__<nome>` (por exemplo `mcp__architectural-mcp__server_info`).
-4. Quando o Claude Code pedir permissão para chamar uma ferramenta do `architectural-mcp`, **aprove** (todas são de somente
-   leitura). Se ele pedir para executar outros comandos (por exemplo `backlog`, `git` ou editar arquivos, porque o
-   `CLAUDE.md` do repositório descreve um fluxo de tarefas), **recuse**: este teste não deve alterar o repositório.
-5. Se o Claude Code ficar "ocupado" com outro trabalho, `Esc` interrompe e você repete o prompt.
-
-Modelo de prompt para as chamadas (use o texto literal dado em cada passo):
-`Use a ferramenta NOME do servidor MCP architectural-mcp uma única vez, sem outros comandos nem edição de arquivos. Responda só com o JSON bruto do resultado ou com o erro bruto, sem resumo.`
-
-### C1. Abrir o fixture
+### C1. Abrir o fixture (ponte rodando)
 
 **Objetivo:** partir de um SketchUp recém-iniciado com o fixture aberto e a ponte rodando.
 
-1. Feche o SketchUp (`File > Exit`) e abra de novo.
-2. `File > Open` em `C:\archmcp-exp\out\archmcp_exp_fixture.skp`.
-3. Confira no Ruby Console a linha `bridge listening` e, em `Extensions > Architectural MCP > Bridge status`, o commit.
-4. Inicie o Claude Code como descrito acima e confirme `/mcp`.
+1. `👤 Você (SketchUp/LayOut)`: feche o SketchUp (`File > Exit`) e abra de novo. Depois `File > Open` em
+   `C:\archmcp-exp\out\archmcp_exp_fixture.skp`. Abra `Window > Ruby Console`, copie a linha `bridge listening`,
+   clique em `Extensions > Architectural MCP > Bridge status`, copie a linha nova do console e cole as duas no chat.
 
-**Resultado esperado:** linha `Architectural MCP [info] bridge listening on 127.0.0.1:<port>`; `Bridge status` com
-`commit <igual ao commit sob teste>`; `/mcp` mostra `architectural-mcp` conectado.
+**Esperado:** linha `Architectural MCP [info] bridge listening on 127.0.0.1:<port>`; `Bridge status` com
+`commit <igual ao commit sob teste>`.
 
-```text
-COLE AQUI (linha do console, Bridge status, o que `/mcp` mostrou)
-```
-☐ passou ☐ falhou
-Observações:
 
 ### C2. Permissões do `bridge.json` (V-006)
 
 **Objetivo:** ver quem pode ler o arquivo que contém o token.
 
-1. Rode (sem mostrar o token):
+1. `🤖 Agente (terminal)`: rode (sem mostrar o token):
 
    ```powershell
    Get-Content "$env:LOCALAPPDATA\ArchitecturalMCP\bridge.json" -Raw | ConvertFrom-Json | Select-Object protocol_version, port, pid, started_at
    icacls "$env:LOCALAPPDATA\ArchitecturalMCP\bridge.json"
    ```
 
-**Resultado esperado:** campos `protocol_version`, `port`, `pid`, `started_at` preenchidos; a ACL lista só o seu
-usuário, SYSTEM e Administrators (ACL padrão herdada; é UNVERIFIED que isso seja aceitável: apenas registre).
+**Esperado:** campos `protocol_version`, `port`, `pid`, `started_at` preenchidos; a ACL lista só o usuário,
+SYSTEM e Administrators (ACL padrão herdada; é UNVERIFIED que isso seja aceitável: apenas registre).
 
-```text
-COLE AQUI
-```
-☐ passou ☐ falhou
-Observações:
+### Fechamento da Parte 2
+
+1. `👤 Você (SketchUp/LayOut)`: deixe o SketchUp **aberto** com o fixture e a ponte rodando (`Extensions > Architectural MCP > Start bridge` se ainda não religou).
+   Escreva qualquer coisa que não coube nos passos (por exemplo texto do firewall), ou "nada".
+2. `🤖 Agente (terminal)`: confira que cada passo da Parte 2 tem bloco no arquivo de resultados (ou o motivo de não ter rodado).
+   Grave `PROGRESSO: próximo passo = Parte 3 (R1, depois C3)`.
+
+---
+
+## Parte 3: Ferramentas MCP (80 min)
+
+**Quem faz:** a operadora prepara o SketchUp (abre arquivos, seleciona, mexe em painéis); o agente chama as ferramentas e registra o JSON bruto.
+
+### Início da Parte 3: reinício R1 e retomada (obrigatório)
+
+O servidor MCP foi registrado no A4, mas o Claude Code só o carrega ao iniciar. Por isso, **antes de qualquer outro passo desta parte**:
+
+1. `🤖 Agente (terminal)`: confirme que `PROGRESSO` está gravado como "Parte 3 (R1, depois C3)" e diga à operadora: "Feche esta janela do PowerShell, abra outra, digite
+   `cd C:\archmcp-exp\repo` e depois `claude`, e escreva: `continue o validation-pack-1 a partir da Parte 3`. Deixe o SketchUp aberto."
+2. (sessão reaberta) `🤖 Agente (terminal)`: siga "Ao ser reaberto" do briefing. Confirme que as ferramentas `mcp__architectural-mcp__*` existem para você e rode
+   `claude mcp get architectural-mcp`; registre o estado como `C1 (parte MCP)` (UNVERIFIED o formato; deve indicar conectado). Se o servidor aparecer
+   como falhou ou ausente: registre o texto, marque `falhou` e use "Se algo falhar".
+3. Continue em C3.
+
+### Bloco C: ponte de ponta a ponta com o cliente MCP (25 min)
+
+**Objetivo geral:** confirmar que o servidor MCP em Python encontra o SketchUp pelo `bridge.json`, conversa com a
+extensão, compara versões e se recupera de saída normal, morte do SketchUp e build ausente.
+
+**Como o agente chama as ferramentas.** A partir de agora o agente é o cliente MCP. Em cada chamada, use a ferramenta
+`mcp__architectural-mcp__<nome>` **uma única vez**, sem outros comandos, e registre o JSON bruto (ou o erro
+bruto, com `code` e mensagem), sem resumo. Se a operadora precisar aprovar a chamada, ela responde "Yes" (as
+ferramentas são de somente leitura).
+
 
 ### C3. Commits iguais (V-002, V-020)
 
 **Objetivo:** confirmar que servidor Python, extensão e checkout estão na mesma versão.
 
-1. No Claude Code, use o prompt (literal):
-   `Use a ferramenta server_info do servidor MCP architectural-mcp uma única vez, sem outros comandos nem edição de arquivos. Responda só com o JSON bruto do resultado ou com o erro bruto, sem resumo.`
-2. Depois o prompt (literal), que abre a conexão com a ponte:
-   `Use a ferramenta sketchup_get_model_info do servidor MCP architectural-mcp uma única vez, sem outros comandos nem edição de arquivos. Responda só com o JSON bruto do resultado ou com o erro bruto, sem resumo.`
-3. No Ruby Console do SketchUp, procure `Architectural MCP [info] client connected`.
-4. Compare o `commit` do `server_info` com o commit do `Bridge status` e com o commit sob teste. Os três devem ser iguais e `dirty` deve ser `false`.
-5. Procure um `WARNING` de versão ou commit no log MCP do cliente (formato `extension/server mismatch: ...`). O local do log é UNVERIFIED:
-   uma tentativa é iniciar o Claude Code com `claude --debug` e ler o arquivo de log que ele indicar. Nenhum aviso é esperado.
+1. `🤖 Agente (terminal)`: chame `server_info` e registre o JSON.
+2. `🤖 Agente (terminal)`: chame `sketchup_get_model_info` (abre a conexão com a ponte) e registre o JSON.
+3. `👤 Você (SketchUp/LayOut)`: no Ruby Console, existe uma linha `Architectural MCP [info] client connected`? Cole-a no chat.
+4. `🤖 Agente (terminal)`: compare o `commit` do `server_info` com o commit do `Bridge status` (C1) e com o commit sob teste;
+   os três devem ser iguais e `dirty` deve ser `false`.
+5. `🤖 Agente (terminal)`: procure um `WARNING` de versão ou commit no log MCP do cliente (formato
+   `extension/server mismatch: ...`). O local do log é UNVERIFIED: tente localizar, só lendo, a pasta de log MCP do
+   Claude Code (provavelmente sob `$env:LOCALAPPDATA`; procure por arquivos recentes que citem `architectural-mcp`) e
+   procurar `mismatch`. Se não achar, registre "log não encontrado". Nunca registre trechos que contenham o token.
 
-**Resultado esperado:** `server_info` devolve `name` `architectural-mcp`, `version`, `commit` igual ao commit sob teste,
+**Esperado:** `server_info` devolve `name` `architectural-mcp`, `version`, `commit` igual ao commit sob teste,
 `dirty` `false`, `protocol` `mcp`; `sketchup_get_model_info` devolve JSON (não erro); o console do SketchUp mostra
 `client connected`; sem `WARNING`.
-
-```text
-COLE AQUI (JSON do server_info, linha Bridge status, aviso presente sim/não ou "log não encontrado")
-```
-☐ passou ☐ falhou
-Observações:
 
 ### C4. Responsividade em repouso (V-002, V-003)
 
 **Objetivo:** confirmar que a ponte não trava o SketchUp com a conexão aberta e ociosa.
 
-1. Com a conexão aberta no C3, não faça nada no cliente por 30 s enquanto orbita, dá zoom e abre menus no SketchUp.
-2. Chame de novo `sketchup_get_model_info` com o prompt literal do C3, passo 2.
+1. `👤 Você (SketchUp/LayOut)`: por 30 segundos, sem fazer nada no chat, gire o modelo (Orbit), dê zoom e abra menus no SketchUp. Depois diga: travou ou engasgou? Algum erro apareceu no Ruby Console?
+2. `🤖 Agente (terminal)`: depois dos 30 s, chame `sketchup_get_model_info` de novo e registre o JSON e o tempo aproximado da resposta.
 
-**Resultado esperado:** nenhuma travada no SketchUp; a segunda chamada responde em poucos segundos; nenhum erro no Ruby Console.
-
-```text
-COLE AQUI (travou sim/não, tempo da resposta, erros do console)
-```
-☐ passou ☐ falhou
-Observações:
+**Esperado:** nenhuma travada no SketchUp; a segunda chamada responde em poucos segundos; nenhum erro no Ruby Console.
 
 ### C5. Sair remove o `bridge.json` (V-008)
 
 **Objetivo:** confirmar que `onQuit` apaga o `bridge.json` e que o cliente recebe `bridge_unavailable`.
 
-1. `File > Exit` no SketchUp.
-2. Rode: `Test-Path "$env:LOCALAPPDATA\ArchitecturalMCP\bridge.json"`.
-3. No Claude Code, use o prompt literal do C3, passo 2 (`sketchup_get_model_info`).
+1. `👤 Você (SketchUp/LayOut)`: `File > Exit` no SketchUp (se perguntar se salva, "No"). Escreva `feito`.
+2. `🤖 Agente (terminal)`: `Test-Path "$env:LOCALAPPDATA\ArchitecturalMCP\bridge.json"`.
+3. `🤖 Agente (terminal)`: chame `sketchup_get_model_info` e registre o erro bruto.
 
-**Resultado esperado:** `Test-Path` imprime `False`. A chamada falha com código `bridge_unavailable` e mensagem
+**Esperado:** `Test-Path` imprime `False`. A chamada falha com código `bridge_unavailable` e mensagem
 `bridge runtime file not found at ...; start the bridge in SketchUp`.
-
-```text
-COLE AQUI
-```
-☐ passou ☐ falhou
-Observações:
 
 ### C6. Arquivo obsoleto (stale) (V-010)
 
 **Objetivo:** confirmar que um `bridge.json` de um SketchUp morto é detectado e que o cliente reconecta depois.
 
-1. Abra o SketchUp, confirme que o `bridge.json` existe e mate o processo (não use `File > Exit`):
+1. `👤 Você (SketchUp/LayOut)`: abra o SketchUp (não use `File > Exit` depois; o agente vai encerrá-lo). Escreva `feito`.
+2. `🤖 Agente (terminal)`: rode (o `Stop-Process` é só neste passo; mata o SketchUp de propósito):
 
    ```powershell
    Test-Path "$env:LOCALAPPDATA\ArchitecturalMCP\bridge.json"
@@ -833,128 +878,125 @@ Observações:
    Test-Path "$env:LOCALAPPDATA\ArchitecturalMCP\bridge.json"
    powershell -ExecutionPolicy Bypass -File scripts\windows\status.ps1
    ```
-2. No Claude Code, use o prompt literal do C3, passo 2.
-3. Abra o SketchUp de novo, reabra o fixture e repita a chamada. Se não reconectar, reinicie o Claude Code e anote.
+3. `🤖 Agente (terminal)`: chame `sketchup_get_model_info` e registre o erro bruto.
+4. `👤 Você (SketchUp/LayOut)`: abra o SketchUp de novo e reabra `C:\archmcp-exp\out\archmcp_exp_fixture.skp`
+   (se o SketchUp oferecer recuperar um arquivo, diga o texto e escolha não recuperar). Escreva `feito`.
+5. `🤖 Agente (terminal)`: chame `sketchup_get_model_info` de novo. Se não reconectar, registre e peça um
+   reinício como R1 (`continue o validation-pack-1 a partir de C7`), depois de gravar a observação.
 
-**Resultado esperado:** `True`, depois `True` (arquivo obsoleto). O status mostra `bridge.json: port ..., pid ... (NOT running: stale file), started_at ...`.
+**Esperado:** `True`, depois `True` (arquivo obsoleto). O status mostra `bridge.json: port ..., pid ... (NOT running: stale file), started_at ...`.
 A chamada falha com `bridge_unavailable` e mensagem `bridge runtime file is stale: process <pid> is not running`. Depois de reabrir, a chamada
 funciona (reconexão; o SketchUp substitui o arquivo obsoleto).
-
-```text
-COLE AQUI
-```
-☐ passou ☐ falhou
-Observações:
 
 ### C7. `build_info.json` ausente (V-020)
 
 **Objetivo:** confirmar que sem `build_info.json` a extensão reporta commit `unknown` e o servidor avisa.
+Este passo tem três reinícios (R2, R3, R4), porque o Claude Code é o cliente e o servidor Python trava o `.venv`.
 
-1. Feche o SketchUp e o Claude Code. Apague o arquivo:
+1. `👤 Você (SketchUp/LayOut)`: feche o SketchUp (`File > Exit`). Escreva `feito`.
+2. `🤖 Agente (terminal)`: apague o arquivo:
 
    ```powershell
    Remove-Item "$env:APPDATA\SketchUp\SketchUp 2025\SketchUp\Plugins\architectural_mcp\build_info.json"
    ```
-2. Inicie o Claude Code (`cd C:\archmcp-exp\repo; claude`), abra o SketchUp e reabra o fixture.
-3. Clique em `Extensions > Architectural MCP > Bridge status`.
-4. Chame `sketchup_get_model_info` (prompt literal do C3, passo 2) e procure no log do cliente o aviso de incompatibilidade (formato
-   `extension/server mismatch: commit cannot be compared (extension 'unknown', server '<commit>')`; local do log UNVERIFIED).
-5. Feche o SketchUp e o Claude Code. Restaure a instalação:
+
+   Grave `PROGRESSO: próximo passo = C7 passo 3` e peça o reinício **R2** (reabrir em `C:\archmcp-exp\repo`;
+   frase `continue o validation-pack-1 a partir de C7 passo 3`).
+3. (depois de R2) `👤 Você (SketchUp/LayOut)`: abra o SketchUp, abra `C:\archmcp-exp\out\archmcp_exp_fixture.skp`,
+   clique em `Extensions > Architectural MCP > Bridge status` e cole a linha nova do Ruby Console no chat.
+4. `🤖 Agente (terminal)`: chame `sketchup_get_model_info` e registre o JSON. Procure no log do cliente o aviso
+   (formato `extension/server mismatch: commit cannot be compared (extension 'unknown', server '<commit>')`; local
+   do log UNVERIFIED, como no C3 passo 5).
+5. `👤 Você (SketchUp/LayOut)`: feche o SketchUp. Escreva `feito`. Depois o agente grava
+   `PROGRESSO: próximo passo = C7 passo 5` e pede o reinício **R3** (reabrir em `C:\archmcp-exp`, **não** em
+   `repo`; frase `continue o validation-pack-1 a partir de C7 passo 5`).
+6. (depois de R3) `🤖 Agente (terminal)`: `cd C:\archmcp-exp\repo` e restaure a instalação:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\windows\install-dev.ps1 -RegisterClaude -RegisterCodex
    ```
-6. Inicie o SketchUp de novo com o fixture aberto, para a Parte D.
 
-**Resultado esperado:** `Bridge status` imprime `commit unknown`; a chamada funciona; aviso de incompatibilidade no log (esperado, local UNVERIFIED);
-o reinstalar termina com `Done. Extension version X, commit <7 caracteres>.`
+   Grave `PROGRESSO: próximo passo = D1.1` e peça o reinício **R4** (reabrir em `C:\archmcp-exp\repo`; frase
+   `continue o validation-pack-1 a partir de D1.1`).
+7. (depois de R4) `👤 Você (SketchUp/LayOut)`: abra o SketchUp e abra `C:\archmcp-exp\out\archmcp_exp_fixture.skp`,
+   para o bloco D. Escreva `feito`.
 
-```text
-COLE AQUI
-```
-☐ passou ☐ falhou
-Observações:
+**Esperado:** `Bridge status` imprime `commit unknown`; a chamada funciona; aviso de incompatibilidade no log
+(esperado, local UNVERIFIED); o reinstalar termina com `Done. Extension version X, commit <7 caracteres>.`
+
 
 ---
 
-## Parte D: Ferramentas de leitura do SketchUp (60 min)
+### Bloco D: ferramentas de leitura do SketchUp (60 min)
 
-**Objetivo geral:** conferir, contra o que você vê no SketchUp, o resultado de cada ferramenta de leitura
+**Objetivo geral:** conferir, contra o que a operadora vê no SketchUp, o resultado de cada ferramenta de leitura
 (`sketchup_get_model_info`, `sketchup_list_scenes`, `sketchup_list_tags`, `sketchup_get_selection`,
-`sketchup_get_entity`) no Claude Code (D1) e no Codex (D2).
+`sketchup_get_entity`) no Claude Code (D1, o próprio agente) e no Codex (D2).
 
-Fatos do fixture (de `experiments/fixture/generate_fixture.rb`): seis grupos no nível superior (`wall_south`, `wall_north`, `wall_west`,
-`wall_east`, `door`, `window`) mais um plano de corte; extensões da caixa em metros x 0 a 8, y 0 a 6,05, z 0 a 3; cenas `Plan`,
-`Elevation`, `Section`, todas ortográficas; uma tag, a padrão `Untagged`. Valores marcados UNVERIFIED dependem do comportamento do SketchUp: registre o que vir.
+Fatos do fixture (de `experiments/fixture/generate_fixture.rb`): seis grupos no nível superior (`wall_south`,
+`wall_north`, `wall_west`, `wall_east`, `door`, `window`) mais um plano de corte; extensões da caixa em metros
+x 0 a 8, y 0 a 6,05, z 0 a 3; cenas `Plan`, `Elevation`, `Section`, todas ortográficas; uma tag, a padrão
+`Untagged`. Valores marcados UNVERIFIED dependem do comportamento do SketchUp: registre o que for visto.
 
-### D1. Claude Code (a partir de `C:\archmcp-exp\repo`)
+### D1. Claude Code (o agente chama as ferramentas)
 
-Com o Claude Code aberto como descrito na Parte C. Todos os prompts abaixo são literais: copie e cole.
+Mesma regra do bloco C: cada chamada é uma única vez e o JSON bruto é registrado.
 
 **D1.1. Lista de ferramentas; `eval_ruby` ausente**
 
 **Objetivo:** confirmar que o servidor expõe exatamente as seis ferramentas esperadas e que `eval_ruby` está desligado.
 
-1. Rode `/mcp` e abra os detalhes do `architectural-mcp` (as ferramentas aparecem listadas; UNVERIFIED o formato da tela).
-2. Prompt literal: `Liste os nomes exatos de todas as ferramentas fornecidas pelo servidor MCP architectural-mcp. Não execute nenhuma ferramenta nem comando, apenas liste os nomes.`
-3. Confira que `%APPDATA%\ArchitecturalMCP\config.json` não existe: `Test-Path "$env:APPDATA\ArchitecturalMCP\config.json"` (esperado `False`).
+1. `🤖 Agente (terminal)`: liste os nomes exatos das ferramentas do servidor `architectural-mcp` que você enxerga (sem executar nenhuma).
+   Se necessário, confirme com `claude mcp get architectural-mcp`.
+2. `🤖 Agente (terminal)`: `Test-Path "$env:APPDATA\ArchitecturalMCP\config.json"` (esperado `False`).
 
-**Resultado esperado:** exatamente `server_info`, `sketchup_get_model_info`, `sketchup_list_scenes`, `sketchup_list_tags`,
+**Esperado:** exatamente `server_info`, `sketchup_get_model_info`, `sketchup_list_scenes`, `sketchup_list_tags`,
 `sketchup_get_selection`, `sketchup_get_entity`. `eval_ruby` **não** aparece.
-
-```text
-COLE AQUI
-```
-☐ passou ☐ falhou
-Observações:
 
 **D1.2. `server_info`**
 
 **Objetivo:** confirmar identidade e versão do servidor a partir do cliente (também mostra que `uv` é encontrado a partir do cliente, V-022).
 
-Prompt literal: `Use a ferramenta server_info do servidor MCP architectural-mcp uma única vez, sem outros comandos nem edição de arquivos. Responda só com o JSON bruto do resultado ou com o erro bruto, sem resumo.`
+1. `🤖 Agente (terminal)`: chame `server_info`.
 
-**Resultado esperado:** `{name: "architectural-mcp", version, commit: <commit sob teste>, dirty: false, protocol: "mcp"}`.
-
-```text
-COLE AQUI
-```
-☐ passou ☐ falhou
-Observações:
+**Esperado:** `{name: "architectural-mcp", version, commit: <commit sob teste>, dirty: false, protocol: "mcp"}`.
 
 **D1.3. `sketchup_get_model_info`, três estados (V-024)**
 
 **Objetivo:** conferir contagens, unidades, limites e `modified` em modelo novo, modelo salvo e modelo modificado.
 
-Prompt literal (use em cada estado): `Use a ferramenta sketchup_get_model_info do servidor MCP architectural-mcp uma única vez, sem outros comandos nem edição de arquivos. Responda só com o JSON bruto do resultado ou com o erro bruto, sem resumo.`
+1. `👤 Você (SketchUp/LayOut)` (a, vazio, milímetros): `File > New` e, na tela de modelos, escolha um modelo em
+   **milímetros** (o nome varia; diga qual escolheu). `Edit > Select All`, `Edit > Delete`. Se o SketchUp
+   perguntar se salva o modelo anterior, "No". Escreva `feito`.
+   `🤖 Agente (terminal)`: chame `sketchup_get_model_info` (rótulo `a`).
+2. `👤 Você (SketchUp/LayOut)`: repita com um modelo em **metros** (`File > New`, modelo em metros, `Select All`, `Delete`). `feito`.
+   `🤖 Agente (terminal)`: chame `sketchup_get_model_info` (rótulo `a-metros`).
+3. `👤 Você (SketchUp/LayOut)` (b, fixture salvo): `File > Open` em `C:\archmcp-exp\out\archmcp_exp_fixture.skp` (descarte o modelo vazio). `feito`.
+   `🤖 Agente (terminal)`: chame `sketchup_get_model_info` (rótulo `b`).
+4. `👤 Você (SketchUp/LayOut)` (c, modificado): no fixture, desenhe uma linha com a ferramenta Line (`Draw > Lines > Line`,
+   clique em dois pontos no chão). **Não salve.** `feito`.
+   `🤖 Agente (terminal)`: chame `sketchup_get_model_info` (rótulo `c`).
+5. `👤 Você (SketchUp/LayOut)`: pressione `Ctrl+Z` e escreva `feito`. `🤖 Agente (terminal)`: chame de novo (rótulo
+   `c-depois-do-undo`); registre se `modified` voltou a `false`. Não salve o fixture.
 
-1. **(a) Não salvo, vazio:** no SketchUp, `File > New` com um modelo em milímetros (escolha um modelo/template em milímetros na tela de modelos; o nome varia),
-   `Edit > Select All`, `Edit > Delete`. Chame o prompt. Repita uma vez com um modelo em metros.
-2. **(b) Fixture salvo:** `File > Open` em `archmcp_exp_fixture.skp` (descarte o modelo vazio). Chame o prompt.
-3. **(c) Modificado:** no fixture, desenhe uma linha com a ferramenta Line, sem salvar. Chame o prompt. Depois `Ctrl+Z` e chame de novo (anote se `modified` volta a `false`). Não salve o fixture.
-
-**Resultado esperado:**
+**Esperado:**
 - (a): `path` `""`, `entities` 0, `bounds_m` `null`, `scenes` 0, `modified` (registre: o valor de um modelo nunca salvo é UNVERIFIED), `length_unit` `"millimeters"`
   (ou o do modelo); no modelo em metros, `"meters"`. Registre também `length_precision` e `sketchup_version`.
 - (b): `path` termina em `archmcp_exp_fixture.skp`, `modified` `false`, `entities` 7 (6 grupos mais o plano de corte; UNVERIFIED), `scenes` 3, `tags` 1,
   `bounds_m` com min cerca de (0, 0, 0) e max cerca de (8, 6.05, 3) (UNVERIFIED: o plano de corte pode ampliar).
 - (c): `modified` `true`, `entities` 8.
 
-```text
-COLE AQUI (três ou quatro JSONs, rotulados a, a-metros, b, c, c-depois-do-undo)
-```
-☐ passou ☐ falhou
-Observações:
-
 **D1.4. Cenas do fixture (V-025, V-028 parcial, V-029)**
 
 **Objetivo:** conferir ordem, câmera, estado de corte e classificação (`kind`) das três cenas do fixture.
 
-1. Reabra o fixture (`File > Open`, descartando alterações).
-2. Prompt literal: `Use a ferramenta sketchup_list_scenes do servidor MCP architectural-mcp uma única vez, sem outros comandos nem edição de arquivos. Responda só com o JSON bruto do resultado ou com o erro bruto, sem resumo.`
-3. Compare cada `kind`, a ordem e o estado de corte com o painel Scenes, a olho (V-029, V-025).
+1. `👤 Você (SketchUp/LayOut)`: reabra o fixture (`File > Open` em `C:\archmcp-exp\out\archmcp_exp_fixture.skp`, descartando alterações). `feito`.
+2. `🤖 Agente (terminal)`: chame `sketchup_list_scenes`.
+3. `👤 Você (SketchUp/LayOut)`: abra `Window > Scenes` e responda: quais abas de cena aparecem no topo, em que ordem?
+   A cena `Section` mostra um corte (plano de seção ativo)? As cenas `Plan` e `Elevation` parecem ortográficas (sem perspectiva)?
+   O agente compara com cada `kind`, a ordem e o estado de corte (V-029, V-025).
 
-**Resultado esperado:** `scenes` nesta ordem, com `index` 1, 2, 3:
+**Esperado:** `scenes` nesta ordem, com `index` 1, 2, 3:
 
 | index | name | perspective | direction (x, y, z) | kind | section_planes_saved / section_active | hidden_tags |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -965,195 +1007,127 @@ Observações:
 `stores_camera` `true` em todas. `selected_index`: registre (UNVERIFIED). `eye` e `target` podem diferir do gerador porque
 `zoom_extents` roda depois da câmera; o que importa é a direção.
 
-```text
-COLE AQUI
-```
-☐ passou ☐ falhou
-Observações:
-
 **D1.5. Cópia de trabalho (as modificações só acontecem aqui)**
 
-**Objetivo:** criar um modelo com tags em pastas, tag escondida em uma cena, cena sem câmera e um componente, para os testes seguintes.
+**Objetivo:** criar um modelo com tags em pastas, tag escondida em uma cena, cena sem câmera e um componente, para os testes seguintes. Sem chamada de ferramenta neste passo.
 
-1. No fixture: `File > Save As` em `C:\archmcp-exp\out\archmcp_exp_pack1_work.skp`. Daqui em diante trabalhe nessa cópia.
-2. Painel Tags: acrescente a tag `Pack1Tag`; acrescente a pasta `Pack1Folder`, dentro dela a pasta `Sub`, e dentro desta a tag `Pack1TagNested`.
-3. Atribua `Pack1Tag` ao grupo da parede sul (selecione-o, `Entity Info` > campo Tag).
-4. Cena `Elevation`: clique na aba da cena, desmarque a visibilidade de `Pack1Tag` no painel Tags, no painel Scenes use Update (com "Visible tags" marcado) e depois clique na cena `Plan`.
-5. Acrescente a cena `Pack1NoCamera`: mude a vista, painel Scenes > Add scene; nas propriedades da cena desmarque "Camera location"; mude a vista de novo e use Update.
-6. Clique com o botão direito no grupo da parede leste > `Make Component`, nome `Pack1Comp`.
-7. `File > Save` (nessa cópia).
+1. `👤 Você (SketchUp/LayOut)`: no fixture: `File > Save As` em `C:\archmcp-exp\out\archmcp_exp_pack1_work.skp`. Daqui em diante trabalhe só nessa cópia.
+2. `👤 Você (SketchUp/LayOut)`: no painel Tags (`Window > Tags`): acrescente a tag `Pack1Tag`; acrescente a pasta `Pack1Folder`,
+   dentro dela a pasta `Sub`, e dentro desta a tag `Pack1TagNested`.
+3. `👤 Você (SketchUp/LayOut)`: atribua `Pack1Tag` ao grupo da parede sul: selecione-o e, em `Window > Entity Info`, escolha a tag no campo Tag.
+4. `👤 Você (SketchUp/LayOut)`: clique na aba da cena `Elevation`, desmarque a visibilidade de `Pack1Tag` no painel Tags, no painel
+   Scenes clique em Update (com "Visible tags" marcado) e depois clique na aba da cena `Plan`.
+5. `👤 Você (SketchUp/LayOut)`: acrescente a cena `Pack1NoCamera`: mude a vista com o mouse, painel Scenes > Add scene; nas
+   propriedades da cena desmarque "Camera location"; mude a vista de novo e clique em Update.
+6. `👤 Você (SketchUp/LayOut)`: clique com o botão direito no grupo da parede leste > `Make Component`, nome `Pack1Comp`.
+7. `👤 Você (SketchUp/LayOut)`: `File > Save` (nessa cópia). Responda: quantas abas de cena existem (esperado 4) e quantas tags (não
+   pastas) o painel Tags lista (esperado 3)? Algum nome de menu foi diferente do descrito? Alguma dificuldade?
 
-**Resultado esperado:** a cópia salva com 4 cenas, 3 tags, o componente `Pack1Comp` no lugar da parede leste. Sem chamada de ferramenta neste passo.
-
-```text
-COLE AQUI (qualquer dificuldade ou diferença de nomes de menus; ou "feito sem problemas")
-```
-☐ passou ☐ falhou
-Observações:
+**Esperado:** a cópia salva com 4 cenas, 3 tags, o componente `Pack1Comp` no lugar da parede leste.
 
 **D1.6. `sketchup_list_tags` (V-030)**
 
 **Objetivo:** conferir nomes, visibilidade e caminho de pasta das tags contra o painel Tags.
 
-Prompt literal: `Use a ferramenta sketchup_list_tags do servidor MCP architectural-mcp uma única vez, sem outros comandos nem edição de arquivos. Responda só com o JSON bruto do resultado ou com o erro bruto, sem resumo.`
+1. `🤖 Agente (terminal)`: chame `sketchup_list_tags`.
+2. `👤 Você (SketchUp/LayOut)`: leia ao agente os nomes das tags e pastas do painel Tags, na ordem em que aparecem, e se todas estão visíveis.
 
-**Resultado esperado:** `tags` contém `Untagged` (`visible` `true`, `folder` `null`), `Pack1Tag` (`visible` `true`, `folder` `null`) e
-`Pack1TagNested` (`folder` `Pack1Folder/Sub`). A ordem é a do modelo. Compare com o painel Tags.
-
-```text
-COLE AQUI
-```
-☐ passou ☐ falhou
-Observações:
+**Esperado:** `tags` contém `Untagged` (`visible` `true`, `folder` `null`), `Pack1Tag` (`visible` `true`, `folder` `null`) e
+`Pack1TagNested` (`folder` `Pack1Folder/Sub`). A ordem é a do modelo.
 
 **D1.7. `sketchup_list_scenes` na cópia de trabalho (V-026, V-027, V-028)**
 
 **Objetivo:** conferir `hidden_tags`, a ordem das cenas e o comportamento de uma cena sem câmera salva.
 
-Prompt literal: `Use a ferramenta sketchup_list_scenes do servidor MCP architectural-mcp uma única vez, sem outros comandos nem edição de arquivos. Responda só com o JSON bruto do resultado ou com o erro bruto, sem resumo.`
+1. `🤖 Agente (terminal)`: chame `sketchup_list_scenes`.
+2. `👤 Você (SketchUp/LayOut)`: leia ao agente a ordem das abas de cena. Depois clique na aba `Pack1NoCamera` e diga se
+   a vista é igual à vista atual de antes do clique ou a outra mais antiga.
 
-**Resultado esperado:** 4 cenas na mesma ordem do painel Scenes (Plan, Elevation, Section, Pack1NoCamera, `index` 1 a 4).
+**Esperado:** 4 cenas na mesma ordem do painel Scenes (Plan, Elevation, Section, Pack1NoCamera, `index` 1 a 4).
 `Elevation.hidden_tags` = `["Pack1Tag"]`; as outras `[]`. Para `Pack1NoCamera` (`stores_camera` `false`), registre `camera` e diga se
 é igual à vista atual ou a uma antiga (UNVERIFIED; esperado um valor não armazenado).
-
-```text
-COLE AQUI
-```
-☐ passou ☐ falhou
-Observações:
 
 **D1.8. `sketchup_get_selection` com 0, 1 e vários (V-032)**
 
 **Objetivo:** conferir a seleção vazia, com uma entidade e com várias, e anotar os `persistent_id`.
 
-Prompt literal (use em cada caso): `Use a ferramenta sketchup_get_selection do servidor MCP architectural-mcp uma única vez, sem outros comandos nem edição de arquivos. Responda só com o JSON bruto do resultado ou com o erro bruto, sem resumo.`
+1. `👤 Você (SketchUp/LayOut)` (0): `Edit > Select None`. `feito`. `🤖 Agente (terminal)`: chame `sketchup_get_selection` (rótulo `0`).
+2. `👤 Você (SketchUp/LayOut)` (1): clique na parede sul. `feito`. `🤖 Agente (terminal)`: chame (rótulo `1`) e **anote o `persistent_id` da parede sul**.
+3. `👤 Você (SketchUp/LayOut)` (vários): selecione a parede oeste, a parede norte e o componente (a parede leste), segurando `Shift`. `feito`.
+   `🤖 Agente (terminal)`: chame (rótulo `vários`) e **anote o `persistent_id` do componente**.
 
-1. **0:** `Edit > Select None`. Chame o prompt.
-2. **1:** clique na parede sul. Chame o prompt. Anote o `persistent_id`.
-3. **vários:** selecione a parede oeste, a parede norte e o componente (parede leste). Chame o prompt. Anote o `persistent_id` do componente.
-
-**Resultado esperado:**
+**Esperado:**
 - 0: `count` 0, `truncated` `false`, `entities` `[]`.
 - 1: `count` 1; `type` `"Group"`, `tag` `"Pack1Tag"`, `name` (texto ou `null`), `persistent_id` inteiro, `bounds_m` com min cerca de (0, 0, 0) e max cerca de (8, 0.2, 3).
 - vários: `count` 3, tipos `Group`, `Group`, `ComponentInstance`; `tag` `"Untagged"` (ou `null`; registre), `truncated` `false`.
 
-```text
-persistent_id da parede sul: COLE AQUI
-persistent_id do componente Pack1Comp: COLE AQUI
-
-COLE AQUI (os três resultados, rotulados 0, 1, vários)
-```
-☐ passou ☐ falhou
-Observações:
+**Registrar:** os três resultados rotulados e os dois `persistent_id` (usados no D1.9 e no D2.7).
 
 **D1.9. `sketchup_get_entity` (V-031, V-032, V-033)**
 
 **Objetivo:** conferir o resumo de uma entidade por `persistent_id` e os erros para ids desconhecido e inválido.
 
-Prompts literais (troque `<ID>` pelo número anotado no D1.8):
-- Parede sul: `Use a ferramenta sketchup_get_entity do servidor MCP architectural-mcp uma única vez com persistent_id = <ID da parede sul>, sem outros comandos nem edição de arquivos. Responda só com o JSON bruto do resultado ou com o erro bruto, sem resumo.`
-- Componente: `Use a ferramenta sketchup_get_entity do servidor MCP architectural-mcp uma única vez com persistent_id = <ID do componente>, sem outros comandos nem edição de arquivos. Responda só com o JSON bruto do resultado ou com o erro bruto, sem resumo.`
-- Id desconhecido: `Use a ferramenta sketchup_get_entity do servidor MCP architectural-mcp uma única vez com persistent_id = 999999999, sem outros comandos nem edição de arquivos. Responda só com o JSON bruto do resultado ou com o erro bruto, sem resumo.`
-- Id inválido: `Use a ferramenta sketchup_get_entity do servidor MCP architectural-mcp uma única vez com persistent_id = 0, sem outros comandos nem edição de arquivos. Responda só com o JSON bruto do resultado ou com o erro bruto, sem resumo.`
+1. `🤖 Agente (terminal)`: chame `sketchup_get_entity` com `persistent_id` = (id da parede sul, do D1.8).
+2. `🤖 Agente (terminal)`: chame com `persistent_id` = (id do componente, do D1.8).
+3. `🤖 Agente (terminal)`: chame com `persistent_id` = `999999999`.
+4. `🤖 Agente (terminal)`: chame com `persistent_id` = `0`.
 
-**Resultado esperado:**
+Não é preciso ação da operadora aqui.
+
+**Esperado:**
 - Parede sul: os mesmos campos da seleção mais `definition_name` (nome da definição do grupo; registre) e `material` `null` (sem erro).
 - Componente: `type` `"ComponentInstance"`, `definition_name` `"Pack1Comp"`, `material` `null`, `bounds_m` preenchido.
 - `999999999`: erro com código `not_found` e `data.persistent_id` 999999999.
 - `0`: erro `invalid_params` levantado pelo servidor (`persistent_id must be a positive integer.`; o SDK ou o cliente podem recusar antes, registre o texto).
 
-```text
-COLE AQUI (quatro resultados, rotulados)
-```
-☐ passou ☐ falhou
-Observações:
-
 ### D2. Codex (TASK-27)
 
 **Objetivo:** repetir no Codex as consultas do D1 e ver que o resultado é o mesmo.
 
-**Como usar o Codex**
+**Como o agente usa o Codex.**
 
-1. Feche o Claude Code. Abra um PowerShell novo e rode `codex` (de qualquer pasta; o registro é global, UNVERIFIED; para ficar seguro, use `cd C:\archmcp-exp\repo` antes).
-2. Confirme que o servidor está registrado e conectado: fora do Codex, `codex mcp list` deve listar `architectural-mcp`; dentro do Codex, `/mcp` mostra os servidores MCP (UNVERIFIED o formato exato). Se não aparecer, anote e marque falhou.
-3. Quando o Codex pedir aprovação para chamar uma ferramenta do `architectural-mcp`, **aprove** (todas são de somente leitura). Se pedir para executar comandos de shell ou editar arquivos, **recuse**.
-4. O SketchUp fica com a cópia salva `archmcp_exp_pack1_work.skp` (reabra-a se precisar, sem alterações pendentes; faça `Edit > Select None` antes de começar).
+1. `👤 Você (SketchUp/LayOut)`: deixe aberta a cópia `archmcp_exp_pack1_work.skp` (reabra-a se precisar, sem alterações pendentes) e faça `Edit > Select None`. `feito`.
+2. `🤖 Agente (terminal)`: confirme `codex mcp list` (deve listar `architectural-mcp`; registre).
+3. `🤖 Agente (terminal)`: para cada passo, rode o Codex sem interface, com o prompt do passo (de "Prompts padrão"; os prompts não têm aspas duplas):
 
-Prompts literais, um por passo (o texto repete o do Claude Code; o nome da ferramenta muda em cada passo):
+   ```powershell
+   codex exec "<prompt>"
+   ```
 
-**D2.1. Lista de ferramentas.** Prompt: `Liste os nomes exatos de todas as ferramentas fornecidas pelo servidor MCP architectural-mcp. Não execute nenhuma ferramenta nem comando, apenas liste os nomes.`
-Esperado: as seis ferramentas do D1.1; sem `eval_ruby`.
+   UNVERIFIED que `codex exec` carrega as ferramentas MCP e consegue chamá-las sem pedir aprovação. Se o Codex não enxergar
+   `architectural-mcp`, ficar esperando aprovação ou falhar, registre o texto e use o **plano B**: a operadora abre uma
+   janela nova do PowerShell, digita `cd C:\archmcp-exp\repo` e `codex`, e a cada passo o agente escreve o prompt
+   exato para ela colar; ela aprova a chamada da ferramenta `architectural-mcp` ("Yes", só desta vez; recusa qualquer pedido de
+   executar comandos ou editar arquivos) e copia a resposta do Codex de volta para o chat, que o agente registra.
+4. O agente registra a resposta do Codex literalmente e compara com o D1.
 
-```text
-COLE AQUI
-```
-☐ passou ☐ falhou
-Observações:
+**D2.1. Lista de ferramentas.** Prompt `P-LISTA`. Esperado: as seis ferramentas do D1.1; sem `eval_ruby`.
 
-**D2.2. `server_info`.** Prompt: `Use a ferramenta server_info do servidor MCP architectural-mcp uma única vez, sem outros comandos nem edição de arquivos. Responda só com o JSON bruto do resultado ou com o erro bruto, sem resumo.`
-Esperado: `commit` igual ao commit sob teste, `dirty` `false`.
+**D2.2. `server_info`.** `P-FERRAMENTA` com `NOME` = `server_info`. Esperado: `commit` igual ao commit sob teste, `dirty` `false`.
 
-```text
-COLE AQUI
-```
-☐ passou ☐ falhou
-Observações:
+**D2.3. `sketchup_get_model_info`.** `P-FERRAMENTA`. Esperado: `path` termina em `archmcp_exp_pack1_work.skp`, `modified` `false`,
+`scenes` 4, `tags` 3 (Untagged, Pack1Tag, Pack1TagNested; UNVERIFIED se pastas contam: registre).
 
-**D2.3. `sketchup_get_model_info`.** Prompt: `Use a ferramenta sketchup_get_model_info do servidor MCP architectural-mcp uma única vez, sem outros comandos nem edição de arquivos. Responda só com o JSON bruto do resultado ou com o erro bruto, sem resumo.`
-Esperado: `path` termina em `archmcp_exp_pack1_work.skp`, `modified` `false`, `scenes` 4, `tags` 3 (Untagged, Pack1Tag, Pack1TagNested; UNVERIFIED se pastas contam: registre).
+**D2.4. `sketchup_list_scenes`.** `P-FERRAMENTA`. Esperado: igual ao D1.7.
 
-```text
-COLE AQUI
-```
-☐ passou ☐ falhou
-Observações:
+**D2.5. `sketchup_list_tags`.** `P-FERRAMENTA`. Esperado: igual ao D1.6.
 
-**D2.4. `sketchup_list_scenes`.** Prompt: `Use a ferramenta sketchup_list_scenes do servidor MCP architectural-mcp uma única vez, sem outros comandos nem edição de arquivos. Responda só com o JSON bruto do resultado ou com o erro bruto, sem resumo.`
-Esperado: igual ao D1.7.
+**D2.6. `sketchup_get_selection` com 0, depois 1, depois 3 selecionados.** `P-FERRAMENTA`, três vezes. Esperado: igual ao D1.8.
+Antes de cada chamada, o agente pede à operadora (`👤 Você (SketchUp/LayOut)`) a seleção, e espera "feito":
+(0) `Edit > Select None`; (1) a parede sul; (3) a parede oeste, a parede norte e o componente (parede leste).
 
-```text
-COLE AQUI
-```
-☐ passou ☐ falhou
-Observações:
+**D2.7. `sketchup_get_entity` com o id da parede sul, depois `999999999`.** `P-ENTIDADE` com `<ID>` = o `persistent_id` da parede sul
+anotado no D1.8 (os ids são os mesmos porque o modelo é o mesmo), e depois com `999999999`. Esperado: entidade como no D1.9; e `not_found`.
 
-**D2.5. `sketchup_list_tags`.** Prompt: `Use a ferramenta sketchup_list_tags do servidor MCP architectural-mcp uma única vez, sem outros comandos nem edição de arquivos. Responda só com o JSON bruto do resultado ou com o erro bruto, sem resumo.`
-Esperado: igual ao D1.6.
-
-```text
-COLE AQUI
-```
-☐ passou ☐ falhou
-Observações:
-
-**D2.6. `sketchup_get_selection` com 0, depois 1, depois 3 selecionados.** Prompt (use três vezes, mudando a seleção no SketchUp entre as chamadas: `Edit > Select None`; parede sul; parede oeste + parede norte + componente): `Use a ferramenta sketchup_get_selection do servidor MCP architectural-mcp uma única vez, sem outros comandos nem edição de arquivos. Responda só com o JSON bruto do resultado ou com o erro bruto, sem resumo.`
-Esperado: igual ao D1.8.
-
-```text
-COLE AQUI (três resultados rotulados 0, 1, 3)
-```
-☐ passou ☐ falhou
-Observações:
-
-**D2.7. `sketchup_get_entity` com o id da parede sul, depois `999999999`.** Prompts (troque `<ID>` pelo id da parede sul anotado no D1.8; os ids são os mesmos porque o modelo é o mesmo):
-- `Use a ferramenta sketchup_get_entity do servidor MCP architectural-mcp uma única vez com persistent_id = <ID da parede sul>, sem outros comandos nem edição de arquivos. Responda só com o JSON bruto do resultado ou com o erro bruto, sem resumo.`
-- `Use a ferramenta sketchup_get_entity do servidor MCP architectural-mcp uma única vez com persistent_id = 999999999, sem outros comandos nem edição de arquivos. Responda só com o JSON bruto do resultado ou com o erro bruto, sem resumo.`
-
-Esperado: entidade como no D1.9; e `not_found`.
-
-```text
-COLE AQUI (dois resultados rotulados)
-```
-☐ passou ☐ falhou
-Observações (diferenças em relação ao Claude Code):
+**Registrar (D2):** resposta literal de cada passo e diferenças em relação ao Claude Code. Se usou o plano B, diga.
 
 ### D3. Mais de 500 selecionados (V-033, Claude Code)
 
 **Objetivo:** confirmar que a seleção é truncada em 500 entidades e que `count` e `truncated` refletem isso.
+Na cópia de trabalho; **não salve depois**.
 
-Volte ao Claude Code (`cd C:\archmcp-exp\repo; claude`). Na cópia de trabalho, **não salve depois**.
-
-1. No Ruby Console (UNVERIFIED: o trecho acrescenta 520 pontos de construção e os seleciona):
+1. `👤 Você (SketchUp/LayOut)`: com `archmcp_exp_pack1_work.skp` aberto, cole no Ruby Console e Enter (UNVERIFIED: o
+   trecho acrescenta 520 pontos de construção e os seleciona). Diga o número impresso (esperado `520`):
 
    ```ruby
    m = Sketchup.active_model
@@ -1164,62 +1138,59 @@ Volte ao Claude Code (`cd C:\archmcp-exp\repo; claude`). Na cópia de trabalho, 
    m.selection.add(m.entities.to_a.last(520))
    puts m.selection.size
    ```
+2. `🤖 Agente (terminal)`: chame `sketchup_get_selection` e registre `count`, `truncated` e quantos itens tem a lista `entities`
+   (resumo curto, mais o erro bruto se houver). Registre se houve erro porque pontos de construção não têm `name` (V-032).
+3. `👤 Você (SketchUp/LayOut)`: `File > Exit` no SketchUp e **descarte** as alterações ("Don't Save"/"No"). `feito`.
+4. Se o trecho do passo 1 falhar: `👤` desenhe um círculo de 600 segmentos (ferramenta Circle, digite `600s` e Enter), `Edit > Select All`,
+   e `🤖` chame a ferramenta de novo.
 
-   Esperado: imprime `520`.
-2. Prompt literal: `Use a ferramenta sketchup_get_selection do servidor MCP architectural-mcp uma única vez, sem outros comandos nem edição de arquivos. Responda só com um resumo curto: o valor de count, o valor de truncated e quantos itens tem a lista entities, mais o erro bruto se houver.`
-3. Registre também se a chamada gerou erro porque pontos de construção não têm `name` (V-032).
-4. `File > Exit` no SketchUp e descarte as alterações. Se o trecho falhar, use um círculo de 600 segmentos (ferramenta Circle, digite `600s` e Enter), `Edit > Select All` e chame de novo.
+**Esperado:** `count` 520, `truncated` `true`, `entities` com exatamente 500 itens.
 
-**Resultado esperado:** `count` 520, `truncated` `true`, `entities` com exatamente 500 itens.
-
-```text
-COLE AQUI
-```
-☐ passou ☐ falhou
-Observações:
+**Ao final da Parte 3:** `🤖 Agente (terminal)`: grave `PROGRESSO: próximo passo = E1` e peça o reinício **R5**
+(reabrir em `C:\archmcp-exp`, **não** em `repo`; frase `continue o validation-pack-1 a partir de E1`). Antes disso,
+a operadora fecha o SketchUp, o LayOut e qualquer janela do Codex.
 
 ---
 
-## Parte E: Reset final (25 min)
+## Parte 4: Reset final (25 min)
 
-**Objetivo geral:** validar o caminho de instalação por `.rbz` e deixar a máquina limpa.
+**Quem faz:** o agente roda os scripts; a operadora instala o `.rbz` no SketchUp (E1) e confere o SketchUp (E3).
 
-Feche o SketchUp, o LayOut, o Claude Code e o Codex.
+**Objetivo geral:** validar o caminho de instalação por pacote (`.rbz`) e deixar a máquina limpa.
+SketchUp e LayOut fechados. O Claude Code desta sessão foi aberto em `C:\archmcp-exp` (R5), então não segura o `.venv`.
 
 ### E1. Instalação por pacote e reset (V-020, V-023)
 
 **Objetivo:** confirmar que o `.rbz` instala na mesma pasta Plugins, carrega e traz o próprio `build_info.json`.
 
-1. Rode:
+1. `🤖 Agente (terminal)`: `cd C:\archmcp-exp\repo` e rode:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\windows\reset-dev.ps1
    powershell -ExecutionPolicy Bypass -File scripts\windows\install-dev.ps1 -Rbz
    uv run python scripts\build_rbz.py
    ```
-2. Abra o SketchUp, `Extensions > Extension Manager > Install Extension` (botão no Extension Manager), escolha
-   `C:\archmcp-exp\repo\build\architectural_mcp-<version>.rbz` e reinicie o SketchUp se pedido. Se o SketchUp mostrar aviso de
-   extensão não identificada, copie o texto e aceite o carregamento (UNVERIFIED).
-3. Confira que os arquivos aparecem na mesma pasta Plugins de antes (V-023): `Get-ChildItem "$env:APPDATA\SketchUp\SketchUp 2025\SketchUp\Plugins" | Where-Object Name -like 'architectural_mcp*'`.
-4. Confirme o menu e use `Bridge status`: o commit deve ser igual ao commit sob teste (o `.rbz` leva o próprio `build_info.json`, V-020).
-5. Feche o SketchUp.
+2. `👤 Você (SketchUp/LayOut)`: abra o SketchUp, `Extensions > Extension Manager`, clique no botão `Install Extension`, escolha
+   `C:\archmcp-exp\repo\build\architectural_mcp-<version>.rbz` (o agente diz o nome exato do arquivo) e reinicie o SketchUp se pedido.
+   Se aparecer aviso de extensão não identificada, copie o texto e aceite o carregamento (UNVERIFIED). `feito`.
+3. `🤖 Agente (terminal)`: confira os arquivos na pasta Plugins (V-023):
 
-**Resultado esperado:** reset limpo; `install-dev.ps1 -Rbz` imprime `-Rbz: no extension files were copied into Plugins.`, avisa que nenhum `.rbz`
+   ```powershell
+   Get-ChildItem "$env:APPDATA\SketchUp\SketchUp 2025\SketchUp\Plugins" | Where-Object Name -like 'architectural_mcp*'
+   ```
+4. `👤 Você (SketchUp/LayOut)`: o menu `Extensions > Architectural MCP` existe? Clique em `Bridge status` e cole a linha do Ruby Console no chat
+   (o commit deve ser igual ao commit sob teste; o `.rbz` leva o próprio `build_info.json`, V-020). Depois feche o SketchUp.
+
+**Esperado:** reset limpo; `install-dev.ps1 -Rbz` imprime `-Rbz: no extension files were copied into Plugins.`, avisa que nenhum `.rbz`
 existe (`No .rbz found in C:\archmcp-exp\repo\build.`) e instrui a construí-lo; o build imprime `Built ...\build\architectural_mcp-<version>.rbz`
 seguido da lista de arquivos; depois da instalação pelo Extension Manager, `architectural_mcp.rb` e a pasta `architectural_mcp` aparecem na pasta
 Plugins, o menu existe e o commit confere.
-
-```text
-COLE AQUI
-```
-☐ passou ☐ falhou
-Observações:
 
 ### E2. Reset final (duas vezes) e status
 
 **Objetivo:** deixar a máquina limpa e confirmar que nada sobrou.
 
-1. Rode:
+1. `🤖 Agente (terminal)`: confirme que o SketchUp e o LayOut estão fechados e rode:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\windows\reset-dev.ps1
@@ -1228,41 +1199,37 @@ Observações:
    claude mcp get architectural-mcp
    codex mcp list
    ```
+2. Opcional: acrescente `-ExperimentsOutDir C:\archmcp-exp\out` ao reset para apagar os `archmcp_exp_*`. O arquivo
+   `validation-pack-1-results.md` não começa com `archmcp_exp_`, então o reset não o toca; **não o apague**.
 
-   Se o Claude Code ou o Codex ainda estiver aberto, feche antes (um servidor Python ativo pode travar arquivos em `.venv`).
-2. Opcional: acrescente `-ExperimentsOutDir C:\archmcp-exp\out` ao reset para apagar os `archmcp_exp_*`. Não apague a cópia preenchida deste arquivo
-   (`validation-pack-1-preenchido.md` não começa com `archmcp_exp_`, então o reset não a toca).
-
-**Resultado esperado:** a segunda execução do reset não muda nada (`Removed 0 item(s)`); o status mostra loader e pasta `absent`, `bridge.json: absent`,
+**Esperado:** a segunda execução do reset não muda nada (`Removed 0 item(s)`); o status mostra loader e pasta `absent`, `bridge.json: absent`,
 `config.json absent`, `.venv: absent`, `Claude Code: not registered (exit N)` e `Codex: not registered or list failed (exit N)`;
 `claude mcp get architectural-mcp` falha; `codex mcp list` não lista `architectural-mcp`. Os arquivos em `C:\archmcp-exp\out` ficam, salvo a limpeza opcional.
-
-```text
-COLE AQUI
-```
-☐ passou ☐ falhou
-Observações:
 
 ### E3. Sem entrada antiga (V-023)
 
 **Objetivo:** confirmar que o SketchUp não guarda entrada obsoleta da extensão depois do reset.
 
-1. Abra o SketchUp.
-2. Confira o menu `Extensions` e o Extension Manager. Feche o SketchUp.
+1. `👤 Você (SketchUp/LayOut)`: abra o SketchUp. Olhe o menu `Extensions` e o `Extension Manager`: existe `Architectural MCP`? Feche o SketchUp.
+2. `👤 Você (SketchUp/LayOut)`: se mudou a política de carga de extensões no A6, volte-a ao valor original agora
+   (`Extensions > Extension Manager`, engrenagem de configurações). Diga o que fez.
 
-**Resultado esperado:** não existe o menu `Extensions > Architectural MCP`; o Extension Manager não tem entrada Architectural MCP.
+**Esperado:** não existe o menu `Extensions > Architectural MCP`; o Extension Manager não tem entrada Architectural MCP.
 
-```text
-COLE AQUI
-```
-☐ passou ☐ falhou
-Observações:
+### Encerramento
 
-Se você mudou a política de carga de extensões do SketchUp no A6, volte-a ao valor original agora.
+1. `🤖 Agente (terminal)`: grave `PROGRESSO: concluído` no arquivo de resultados e confira que ele existe e tem um bloco para cada passo.
+2. `🤖 Agente (terminal)`: diga à operadora, em linguagem simples: "Terminamos. Envie o arquivo
+   `C:\archmcp-exp\out\validation-pack-1-results.md` ao dono do projeto (e, se quiser, os arquivos
+   `C:\archmcp-exp\out\archmcp_exp_04_mvp.pdf` e `.layout` e capturas de tela de qualquer janela inesperada)." Lembre-a de não enviar
+   o token.
+
 
 ---
 
 ## Tabela de cobertura
+
+Os IDs dos passos não mudaram com a divisão em Partes; a Parte de cada um está no "Mapa da sessão".
 
 Todo V-ID de `docs/research/validation-pending.md` e o passo que o verifica (33 de 33).
 
@@ -1290,27 +1257,9 @@ Dois itens só são verificáveis em parte agora porque dependem de ferramentas 
 
 ---
 
-## Se algo falhar
-
-- Não corrija, não edite scripts e não tente alternativas criativas no Windows. Anote o ID do passo, cole o texto exato do erro
-  (e o Ruby Console ou o log do cliente, se for o caso), marque `falhou` e siga para o próximo passo independente.
-- Passos que bloqueiam outros:
-  - A4 (instalar) ou A6 (a extensão não carrega) bloqueia C, D e E1. Rode a Parte B mesmo assim (os experimentos só precisam do SketchUp e do
-    repositório) e depois o E2.
-  - A6 falhando só no firewall ou no texto do menu não bloqueia; registre.
-  - B0 (fixture) bloqueia B4, B5, B6 e C1 em diante (use qualquer modelo salvo em C e D e diga isso; as expectativas de cenas e entidades não vão bater).
-  - C3 falhando (sem conexão, `bridge_unavailable` com o SketchUp rodando) bloqueia D1 e D2. Rode C5 e C6 se possível e vá para E.
-  - B2 ou B3 falhando não bloqueia os demais.
-  - Um cliente que não inicia (Claude Code ou Codex) bloqueia só a parte dele em D.
-- Se o SketchUp parar de responder, anote quando, mate o processo e rode só o E2 depois dos passos restantes.
-- Rode sempre a Parte E2 por último, mesmo depois de falhas, para deixar a máquina limpa.
-- Nunca use `-Force` nos scripts: invalida os resultados.
-
----
-
 ## Notas
 
-- O build do `.rbz` roda como `make rbz` no devcontainer, ou `uv run python scripts\build_rbz.py` a partir da pasta do repositório no Windows
-  (`install-dev.ps1` imprime a forma com `--directory`; é equivalente).
-- V-013 e a forma completa de V-028 não podem ser verificados no pacote 1 (as ferramentas do LayOut não existem); ficam para o pacote 2.
-- O erro de rede em `uv sync` (A4) é o único passo que precisa de internet; sem rede, anote e siga para o B (o B não depende do `uv`).
+- Hipóteses desta versão do pacote, todas UNVERIFIED: que o registro do servidor no escopo local de `repo` não carrega em sessões abertas
+  em `C:\archmcp-exp`; que `codex exec` carrega e chama ferramentas MCP; que o Ruby Console aceita `Ctrl+A`/`Ctrl+C`;
+  que `claude mcp get architectural-mcp` mostra o estado de conexão; onde o Claude Code grava o log MCP.
+
